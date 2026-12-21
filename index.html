@@ -36,13 +36,15 @@ hr{border:none;border-top:1px solid #333;margin:20px 0;}
 .laporanBox{background:#001a2a;border:1px solid #4da6ff;border-radius:12px;padding:12px;margin-top:12px;text-align:left;}
 .miniBtn{width:auto !important;padding:4px 10px !important;font-size:14px !important;margin-left:4px;box-shadow:none !important;}
 .miniDel{background:linear-gradient(180deg,#ff7a7a,#c00) !important;color:white;}
+.strukBox{background:white;color:black;border-radius:12px;padding:16px;margin-top:12px;text-align:left;font-family:'Courier New',monospace;}
+.strukBox b{color:black;}
 </style>
 </head>
 <body>
 <div class="card">
 <h1 class="logo">RAYSHA</h1>
 <div class="sub">✦ RAYSHA ID ✦</div>
-<div id="cekLisensi" style="display:none;"><h2 id="judulToko"></h2><p id="pesanLisensi"></p><div id="laporanBox"></div><div id="listMejaToko"></div><div id="billAktifBox"></div><div id="listMenuToko"></div><div id="keranjangBox"></div></div>
+<div id="cekLisensi" style="display:none;"><h2 id="judulToko"></h2><p id="pesanLisensi"></p><div id="strukBox"></div><div id="laporanBox"></div><div id="listMejaToko"></div><div id="billAktifBox"></div><div id="listMenuToko"></div><div id="keranjangBox"></div></div>
 <div id="loginBox">
 <p class="tagline">Sistem Manajemen<br><b style="color:white;">Cafe • Resto • UMKM</b><br>Kasir, Stok, Laporan & Karyawan<br>dalam 1 Sistem</p>
 <p class="fitur">✦ KASIR • STOK • LAPORAN • KARYAWAN ✦</p>
@@ -67,7 +69,7 @@ const URL = "https://ytebyxdwmzqogdvgzvfo.supabase.co";
 const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0ZWJ5eGR3bXpxb2dkdmd6dmZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzM2MTksImV4cCI6MjExMzQwOTYxOX0.7Gx4oGUsf99X15OhWqxvJfHBD2wly_cqgyfTCsIUFRg";
 const params = new URLSearchParams(window.location.search);
 const slugToko = params.get("toko");
-let mejaTerpilih = null, tokoIdNow = null, keranjang = [], namaMejaTerpilih = "", tipeUsaha = "resto", orderAktifId = null, totalAktif = 0, orderPerMeja = {};
+let mejaTerpilih = null, tokoIdNow = null, keranjang = [], namaMejaTerpilih = "", tipeUsaha = "resto", orderAktifId = null, totalAktif = 0, orderPerMeja = {}, namaTokoNow = "";
 if(slugToko){ cekToko(); }
 async function api(path, opt={}){ const r = await fetch(URL + path, { ...opt, headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json", ...(opt.headers||{}) } }); try{ return await r.json(); }catch(e){ return []; } }
 async function hitungUlangTotal(orderId){
@@ -75,6 +77,17 @@ async function hitungUlangTotal(orderId){
   let total = 0; det.forEach(d=> total += Number(d.subtotal));
   await api("/rest/v1/orders?id=eq." + orderId, { method: "PATCH", body: JSON.stringify({ total: total }) });
   return total;
+}
+async function tampilkanStruk(orderId, total, metode, mejaNama){
+  const det = await api("/rest/v1/order_detail?order_id=eq." + orderId);
+  const menuAll = await api("/rest/v1/menu?toko_id=eq." + tokoIdNow);
+  const gabung = {};
+  det.forEach(d=>{ if(!gabung[d.menu_id]) gabung[d.menu_id] = { jumlah: 0, subtotal: 0 }; gabung[d.menu_id].jumlah += d.jumlah; gabung[d.menu_id].subtotal += Number(d.subtotal); });
+  const tgl = new Date().toLocaleString('id-ID');
+  let isi = "";
+  for(const mid in gabung){ const m = menuAll.find(x=>x.id===mid); const g = gabung[mid]; isi += `<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>${m ? m.nama_menu : 'Menu'} x ${g.jumlah}</span><span>${g.subtotal.toLocaleString('id-ID')}</span></div>`; }
+  document.getElementById("strukBox").innerHTML = `<div class="strukBox"><div style="text-align:center;"><b style="font-size:18px;">${namaTokoNow.toUpperCase()}</b><br><small>Powered by RAYSHA ID</small><br><small>${tgl} • ${mejaNama} • ${metode}</small></div><hr style="border-top:1px dashed #000;">${isi}<hr style="border-top:1px dashed #000;"><div style="display:flex;justify-content:space-between;"><b>TOTAL</b><b>Rp ${total.toLocaleString('id-ID')}</b></div><div style="text-align:center;margin-top:10px;"><small>Terima kasih sudah mampir! 🙏</small></div><button onclick="window.print()" style="margin-top:10px;background:#000;color:white;box-shadow:none;">🖨️ PRINT / SAVE PDF</button><button onclick="document.getElementById('strukBox').innerHTML=''" style="margin-top:8px;background:#eee;color:#000;box-shadow:none;">TUTUP STRUK</button></div>`;
+  window.scrollTo(0,0);
 }
 async function kembalikanStok(menuId, qty){
   const m = await api("/rest/v1/menu?id=eq." + menuId); if(m[0]) await api("/rest/v1/menu?id=eq." + menuId, { method: "PATCH", body: JSON.stringify({ stok: m[0].stok + qty }) });
@@ -123,7 +136,7 @@ async function cekToko(){
   document.getElementById("cekLisensi").style.display="block";
   const data = await api("/rest/v1/toko?slug=eq." + slugToko);
   if(!data.length){ document.getElementById("judulToko").innerText="Toko tidak ditemukan"; return; }
-  const t = data[0]; tokoIdNow = t.id; tipeUsaha = t.tipe_usaha || "resto";
+  const t = data[0]; tokoIdNow = t.id; tipeUsaha = t.tipe_usaha || "resto"; namaTokoNow = t.nama_toko;
   document.getElementById("judulToko").innerText = t.nama_toko + (tipeUsaha==="cafe" ? " ☕ CAFE" : " 🍽️ RESTO");
   if(t.lisensi_aktif===false){ document.getElementById("pesanLisensi").innerText="⛔ LISENSI NONAKTIF. Hubungi RAYSHA ID."; return; }
   document.getElementById("pesanLisensi").innerText = tipeUsaha==="resto" ? "✅ RESTO: Klik Meja Terisi buat liat Bill-nya" : "✅ CAFE: Pilih Meja > BAYAR LANGSUNG";
@@ -199,10 +212,13 @@ async function bayar(){
   if(!orderAktifId){ alert("Belum ada bill!"); return; }
   const metode = document.getElementById("metodeBayar").value;
   const totalBener = await hitungUlangTotal(orderAktifId);
+  const idBayar = orderAktifId; const mejaBayar = namaMejaTerpilih;
   await api("/rest/v1/orders?id=eq." + orderAktifId, { method: "PATCH", body: JSON.stringify({ status: "Selesai", metode_bayar: metode, total: totalBener }) });
   await api("/rest/v1/meja?id=eq." + mejaTerpilih, { method: "PATCH", body: JSON.stringify({ status: "Kosong" }) });
-  alert("✅ LUNAS! " + namaMejaTerpilih + " OTOMATIS KOSONG. Total Rp " + totalBener.toLocaleString('id-ID'));
+  await tampilkanStruk(idBayar, totalBener, metode, mejaBayar);
+  alert("✅ LUNAS! " + mejaBayar + " OTOMATIS KOSONG. Total Rp " + totalBener.toLocaleString('id-ID'));
   orderAktifId = null; totalAktif = 0; keranjang = []; cekToko();
+  document.getElementById("strukBox").scrollIntoView();
 }
 async function bayarCafe(total){
   if(!mejaTerpilih){ alert("Pilih Meja dulu!"); return; }
@@ -212,6 +228,7 @@ async function bayarCafe(total){
   if(!order[0]){ alert("Gagal order"); return; }
   for(const k of keranjang){ await api("/rest/v1/order_detail", { method: "POST", body: JSON.stringify({ order_id: order[0].id, menu_id: k.id, jumlah: k.jumlah, harga: k.harga, subtotal: k.harga*k.jumlah }) }); }
   await api("/rest/v1/meja?id=eq." + mejaTerpilih, { method: "PATCH", body: JSON.stringify({ status: "Kosong" }) });
+  await tampilkanStruk(order[0].id, total, metode, namaMejaTerpilih);
   alert("✅ CAFE LUNAS! " + namaMejaTerpilih + " OTOMATIS KOSONG. Total Rp " + total.toLocaleString('id-ID'));
   keranjang = []; cekToko();
 }
