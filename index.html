@@ -1,70 +1,47 @@
 <!DOCTYPE html>
 <html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RAYSHA ID - Super Admin Login</title>
-<style>
-body{font-family:sans-serif;background:#0f0f0f;color:#fff;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;padding:20px}
-.box{background:#1a1a1a;padding:28px;border-radius:16px;width:100%;max-width:360px;text-align:center}
-h1{margin:0;font-size:24px;letter-spacing:2px}
-p{color:#aaa;font-size:13px}
-input{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #333;background:#222;color:#fff;box-sizing:border-box}
-button{width:100%;padding:13px;border:0;border-radius:10px;background:#22c55e;color:#000;font-weight:bold;font-size:16px;margin-top:10px}
-#msg{margin-top:12px;font-size:13px;color:#fbbf24;word-break:break-all}
-</style>
-</head>
-<body>
-<div class="box">
-<h1>RAYSHA ID</h1>
-<p>Super Admin Login - Hanya Pemilik</p>
-<input id="email" type="email" placeholder="Email Super Admin">
-<input id="password" type="password" placeholder="Password">
-<button id="btn">MASUK</button>
-<div id="msg"></div><div id="buatToko" style="display:none; margin-top:20px;">
-  <input id="namaToko" placeholder="Nama toko, contoh: Toko Budi" style="width:100%; padding:12px; margin-bottom:10px;">
-  <button onclick="buatToko()" style="width:100%; padding:12px;">BUAT LINK TOKO</button>
-  <p id="hasilLink"></p>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RAYSHA ID</title></head>
+<body style="font-family:sans-serif; background:#0f172a; color:white; padding:20px;">
+<div style="max-width:400px; margin:40px auto; background:#1e293b; padding:20px; border-radius:12px;">
+<h2>RAYSHA ID</h2>
+<input id="email" placeholder="Email" style="width:100%; padding:12px; margin-bottom:10px;">
+<input id="password" type="password" placeholder="Password" style="width:100%; padding:12px; margin-bottom:10px;">
+<button onclick="login()" style="width:100%; padding:12px;">MASUK</button>
+<div id="msg"></div>
+<div id="buatToko" style="display:none; margin-top:20px;">
+<input id="namaToko" placeholder="Nama toko" style="width:100%; padding:12px; margin-bottom:10px;">
+<button onclick="buatToko()" style="width:100%; padding:12px;">BUAT LINK TOKO</button>
+<p id="hasilLink"></p>
 </div>
 </div>
 <script>
-document.getElementById('btn').onclick = async function(){
-  var email = document.getElementById('email').value;
-  var password = document.getElementById('password').value;
-  var msg = document.getElementById('msg');
-  msg.innerText = "Lagi cek... tombol jalan!";
+const URL = "https://ytebyxdwmzqogdvgzvfo.supabase.co";
+const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0ZWJ5eGR3bXpxb2dkdmd6dmZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzM2MTksImV4cCI6MjExMzQwOTYxOX0.7Gx4oGUsf99X15OhWqxvJfHBD2wly_cqgyfTCsIUFRg";
+async function login(){
+  document.getElementById("msg").innerText = "Lagi cek...";
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
   try{
-    var res = await fetch("https://ytebyxdwmzqogdvgzvfo.supabase.co/auth/v1/token?grant_type=password", {
+    const res = await fetch(URL + "/auth/v1/token?grant_type=password", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0ZWJ5eGR3bXpxb2dkdmd6dmZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzM2MTksImV4cCI6MjExMzQwOTYxOX0.7Gx4oGUsf99X15OhWqxvJfHBD2wly_cqgyfTCsIUFRg",
-        "Authorization": "Bearer"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0ZWJ5eGR3bXpxb2dkdmd6dmZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzM2MTksImV4cCI6MjExMzQwOTYxOX0.7Gx4oGUsf99X15OhWqxvJfHBD2wly_cqgyfTCsIUFRg"
-      },body: JSON.stringify({ email: email, password: password })
+      headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, password: password })
     });
-    var data = await res.json();
-    if(data.error){ msg.innerText = "Gagal: " + data.error_description; }
-    else{ msg.innerText = "BERHASIL MASUK! Selamat datang Super Admin."; document.getElementById("buatToko").style.display = "block"; }
-  }catch(e){ msg.innerText = "Error: " + e.message; }
-};
-  async function buatToko(){
+    const data = await res.json();
+    if(data.error){ document.getElementById("msg").innerText = "Gagal: " + data.error.message; }
+    else{ document.getElementById("msg").innerText = "BERHASIL MASUK! Selamat datang Super Admin."; document.getElementById("buatToko").style.display = "block"; }
+  }catch(e){ document.getElementById("msg").innerText = "Error: " + e.message; }
+}
+async function buatToko(){
   const nama = document.getElementById("namaToko").value;
-  const slug = nama.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  const res = await fetch("https://ytebyxdwmzqogdvgzvfo.supabase.co/rest/v1/toko", {
+  const slug = nama.toLowerCase().split(" ").join("-");
+  const res = await fetch(URL + "/rest/v1/toko", {
     method: "POST",
-    headers: {
-      "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0ZWJ5eGR3bXpxb2dkdmd6dmZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzM2MTksImV4cCI6MjExMzQwOTYxOX0.7Gx4oGUsf99X15OhWqxvJfHBD2wly_cqgyfTCsIUFRg {
-      "Authorization": "Bearer"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0ZWJ5eGR3bXpxb2dkdmd6dmZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzM2MTksImV4cCI6MjExMzQwOTYxOX0.7Gx4oGUsf99X15OhWqxvJfHBD2wly_cqgyfTCsIUFRg"
- }, {
-      "Content-Type": "application/json", "Prefer": "return=representation"
-    },
+    headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json", "Prefer": "return=representation" },
     body: JSON.stringify({ nama_toko: nama, slug: slug })
   });
-  if(res.ok){
-    document.getElementById("hasilLink").innerText = "Link toko: https://raysha-id.vercel.app/?toko=" + slug;
-  } else {
-    document.getElementById("hasilLink").innerText = "Gagal bikin toko";
-  }
+  if(res.ok){ document.getElementById("hasilLink").innerText = "Link toko: https://raysha-id.vercel.app/?toko=" + slug; }
+  else{ document.getElementById("hasilLink").innerText = "Gagal bikin toko"; }
 }
 </script>
 </body>
