@@ -31,9 +31,11 @@ hr{border:none;border-top:1px solid #333;margin:20px 0;}
 .mejaChip.terisi{background:#330000;border-color:#ff4444;color:#ff8888;}
 .btnPesan{background:linear-gradient(180deg,#7aff8a,#0a0,#050) !important;color:white;box-shadow:0 4px 0 #030 !important;margin-bottom:8px;}
 .cartBox{background:#111;border:1px solid #d4af37;border-radius:12px;padding:12px;margin-top:12px;text-align:left;}
-.cartItem{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px;}
+.cartItem{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px;align-items:center;}
 .billBox{background:#1a2a00;border:1px solid #7aff8a;border-radius:12px;padding:12px;margin-top:12px;text-align:left;}
 .laporanBox{background:#001a2a;border:1px solid #4da6ff;border-radius:12px;padding:12px;margin-top:12px;text-align:left;}
+.miniBtn{width:auto !important;padding:4px 10px !important;font-size:14px !important;margin-left:4px;box-shadow:none !important;}
+.miniDel{background:linear-gradient(180deg,#ff7a7a,#c00) !important;color:white;}
 </style>
 </head>
 <body>
@@ -73,6 +75,32 @@ async function hitungUlangTotal(orderId){
   let total = 0; det.forEach(d=> total += Number(d.subtotal));
   await api("/rest/v1/orders?id=eq." + orderId, { method: "PATCH", body: JSON.stringify({ total: total }) });
   return total;
+}
+async function kembalikanStok(menuId, qty){
+  const m = await api("/rest/v1/menu?id=eq." + menuId); if(m[0]) await api("/rest/v1/menu?id=eq." + menuId, { method: "PATCH", body: JSON.stringify({ stok: m[0].stok + qty }) });
+}
+async function kurangItem(menuId){
+  if(!orderAktifId) return;
+  const det = await api("/rest/v1/order_detail?order_id=eq." + orderAktifId + "&menu_id=eq." + menuId);
+  if(!det.length) return;
+  const d = det[0]; const hargaSatuan = Number(d.subtotal) / d.jumlah;
+  if(d.jumlah <= 1){ await api("/rest/v1/order_detail?id=eq." + d.id, { method: "DELETE" }); }
+  else { await api("/rest/v1/order_detail?id=eq." + d.id, { method: "PATCH", body: JSON.stringify({ jumlah: d.jumlah - 1, subtotal: Number(d.subtotal) - hargaSatuan }) }); }
+  await kembalikanStok(menuId, 1);
+  await hitungUlangTotal(orderAktifId); cekToko();
+}
+async function hapusItem(menuId, nama){
+  if(!orderAktifId) return;
+  if(!confirm("Hapus " + nama + " dari bill? Stok bakal balik.")) return;
+  const det = await api("/rest/v1/order_detail?order_id=eq." + orderAktifId + "&menu_id=eq." + menuId);
+  let totalQty = 0; for(const d of det){ totalQty += d.jumlah; await api("/rest/v1/order_detail?id=eq." + d.id, { method: "DELETE" }); }
+  await kembalikanStok(menuId, totalQty);
+  await hitungUlangTotal(orderAktifId); cekToko();
+}
+function kurangKeranjang(id){
+  const k = keranjang.find(x=>x.id===id); if(!k) return;
+  k.jumlah--; if(k.jumlah<=0) keranjang = keranjang.filter(x=>x.id!==id);
+  renderKeranjang();
 }
 async function loadLaporan(){
   const selesai = await api("/rest/v1/orders?toko_id=eq." + tokoIdNow + "&status=eq.Selesai&order=tanggal.desc&limit=100");
@@ -128,8 +156,8 @@ async function renderBill(){
   const gabung = {};
   det.forEach(d=>{ if(!gabung[d.menu_id]) gabung[d.menu_id] = { jumlah: 0, subtotal: 0 }; gabung[d.menu_id].jumlah += d.jumlah; gabung[d.menu_id].subtotal += Number(d.subtotal); });
   let totalHitung = 0; Object.values(gabung).forEach(g=> totalHitung += g.subtotal);
-  let html = `<div class="billBox"><b>🧾 BILL ${namaMejaTerpilih} - Rp ${totalHitung.toLocaleString('id-ID')}</b><br><br>`;
-  for(const mid in gabung){ const m = menuAll.find(x=>x.id===mid); const g = gabung[mid]; html += `<div class="cartItem"><span>${m ? m.nama_menu : 'Menu'} x ${g.jumlah}</span><span>Rp ${g.subtotal.toLocaleString('id-ID')}</span></div>`; }
+  let html = `<div class="billBox"><b>🧾 BILL ${namaMejaTerpilih} - Rp ${totalHitung.toLocaleString('id-ID')}</b><br><small>[-] kurang 1 • [X] hapus semua</small><br><br>`;
+  for(const mid in gabung){ const m = menuAll.find(x=>x.id===mid); const g = gabung[mid]; const nm = m ? m.nama_menu : 'Menu'; html += `<div class="cartItem"><span>${nm} x ${g.jumlah}</span><span>Rp ${g.subtotal.toLocaleString('id-ID')} <button class="miniBtn" onclick="kurangItem('${mid}')">-</button><button class="miniBtn miniDel" onclick="hapusItem('${mid}','${nm}')">X</button></span></div>`; }
   html += `<hr><select id="metodeBayar"><option>Cash</option><option>QRIS</option><option>Transfer</option></select><button onclick="bayar()">💰 BAYAR Rp ${totalHitung.toLocaleString('id-ID')} & KOSONGIN MEJA</button></div>`;
   document.getElementById("billAktifBox").innerHTML = html;
 }
@@ -137,7 +165,7 @@ function tambahKeranjang(id, nama, harga){ const ada = keranjang.find(k=>k.id===
 function renderKeranjang(){
   let total = 0; let html = "<div class='cartBox'><b>🛒 TAMBAH PESANAN BARU</b><br><br>";
   if(keranjang.length==0){ html += "<small>Belum ada menu baru.</small>"; }
-  keranjang.forEach(k=>{ const sub = k.harga*k.jumlah; total+=sub; html += `<div class="cartItem"><span>${k.nama} x ${k.jumlah}</span><span>Rp ${sub.toLocaleString('id-ID')}</span></div>`; });
+  keranjang.forEach(k=>{ const sub = k.harga*k.jumlah; total+=sub; html += `<div class="cartItem"><span>${k.nama} x ${k.jumlah}</span><span>Rp ${sub.toLocaleString('id-ID')} <button class="miniBtn miniDel" onclick="kurangKeranjang('${k.id}')">-</button></span></div>`; });
   html += `<hr><div class="cartItem"><b>TOTAL BARU</b><b>Rp ${total.toLocaleString('id-ID')}</b></div>`;
   if(tipeUsaha==="resto"){ html += `<button class="btnPesan" onclick="pesan(${total})">${orderAktifId ? '➕ TAMBAH KE BILL ' + namaMejaTerpilih : '📝 PESAN - Meja Jadi Terisi'}</button>`; }
   else { html += `<button onclick="bayarCafe(${total})">💰 BAYAR LANGSUNG - Rp ${total.toLocaleString('id-ID')}</button>`; }
