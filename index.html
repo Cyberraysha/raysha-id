@@ -21,7 +21,11 @@ button{width:100%;padding:13px;border:0;border-radius:10px;background:#22c55e;co
 <input id="email" type="email" placeholder="Email Super Admin">
 <input id="password" type="password" placeholder="Password">
 <button id="btn">MASUK</button>
-<div id="msg"></div>
+<div id="msg"></div><div id="buatToko" style="display:none; margin-top:20px;">
+  <input id="namaToko" placeholder="Nama toko, contoh: Toko Budi" style="width:100%; padding:12px; margin-bottom:10px;">
+  <button onclick="buatToko()" style="width:100%; padding:12px;">BUAT LINK TOKO</button>
+  <p id="hasilLink"></p>
+</div>
 </div>
 <script>
 document.getElementById('btn').onclick = async function(){
@@ -41,9 +45,29 @@ document.getElementById('btn').onclick = async function(){
     });
     var data = await res.json();
     if(data.error){ msg.innerText = "Gagal: " + data.error_description; }
-    else{ msg.innerText = "BERHASIL MASUK! Selamat datang Super Admin."; }
+    else{ msg.innerText = "BERHASIL MASUK! Selamat datang Super Admin."; document.getElementById("buatToko").style.display = "block"; }
   }catch(e){ msg.innerText = "Error: " + e.message; }
 };
+  async function buatToko(){
+  const nama = document.getElementById("namaToko").value;
+  const slug = nama.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const res = await fetch("https://ytebyxdwmzqogdvgzvfo.supabase.co/rest/v1/toko", {
+    method: "POST",
+    headers: {
+      "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0ZWJ5eGR3bXpxb2dkdmd6dmZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzM2MTksImV4cCI6MjExMzQwOTYxOX0.7Gx4oGUsf99X15OhWqxvJfHBD2wly_cqgyfTCsIUFRg {
+      "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0ZWJ5eGR3bXpxb2dkdmd6dmZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzM2MTksImV4cCI6MjExMzQwOTYxOX0.7Gx4oGUsf99X15OhWqxvJfHBD2wly_cqgyfTCsIUFRg"
+      }, {
+      "Content-Type": "application/json",
+      "Prefer": "return=representation"
+    },
+    body: JSON.stringify({ nama_toko: nama, slug: slug })
+  });
+  if(res.ok){
+    document.getElementById("hasilLink").innerText = "Link toko: https://raysha-id.vercel.app/?toko=" + slug;
+  } else {
+    document.getElementById("hasilLink").innerText = "Gagal bikin toko";
+  }
+}
 </script>
 </body>
 </html>
