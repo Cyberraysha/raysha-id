@@ -141,7 +141,8 @@ async function bayar(){
   const metode = document.getElementById("metodeBayar").value;
   await api("/rest/v1/orders?id=eq." + orderAktifId, { method: "PATCH", body: JSON.stringify({ status: "Selesai", metode_bayar: metode }) });
   await api("/rest/v1/meja?id=eq." + mejaTerpilih, { method: "PATCH", body: JSON.stringify({ status: "Kosong" }) });
-  alert("✅ LUNAS! " + namaMejaTerpilih + " OTOMATIS KOSONG. Total Rp " + totalAktif.toLocaleString('id-ID'));
+  const totalBener = orderPerMeja[mejaTerpilih] ? Number(orderPerMeja[mejaTerpilih].total) : totalAktif;
+  alert("✅ LUNAS! " + namaMejaTerpilih + " OTOMATIS KOSONG. Total Rp " + totalBener.toLocaleString('id-ID'));
   orderAktifId = null; totalAktif = 0; keranjang = []; cekToko();
 }
 async function bayarCafe(total){
