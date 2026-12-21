@@ -33,13 +33,14 @@ hr{border:none;border-top:1px solid #333;margin:20px 0;}
 .cartBox{background:#111;border:1px solid #d4af37;border-radius:12px;padding:12px;margin-top:12px;text-align:left;}
 .cartItem{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px;}
 .billBox{background:#1a2a00;border:1px solid #7aff8a;border-radius:12px;padding:12px;margin-top:12px;text-align:left;}
+.laporanBox{background:#001a2a;border:1px solid #4da6ff;border-radius:12px;padding:12px;margin-top:12px;text-align:left;}
 </style>
 </head>
 <body>
 <div class="card">
 <h1 class="logo">RAYSHA</h1>
 <div class="sub">✦ RAYSHA ID ✦</div>
-<div id="cekLisensi" style="display:none;"><h2 id="judulToko"></h2><p id="pesanLisensi"></p><div id="listMejaToko"></div><div id="billAktifBox"></div><div id="listMenuToko"></div><div id="keranjangBox"></div></div>
+<div id="cekLisensi" style="display:none;"><h2 id="judulToko"></h2><p id="pesanLisensi"></p><div id="laporanBox"></div><div id="listMejaToko"></div><div id="billAktifBox"></div><div id="listMenuToko"></div><div id="keranjangBox"></div></div>
 <div id="loginBox">
 <p class="tagline">Sistem Manajemen<br><b style="color:white;">Cafe • Resto • UMKM</b><br>Kasir, Stok, Laporan & Karyawan<br>dalam 1 Sistem</p>
 <p class="fitur">✦ KASIR • STOK • LAPORAN • KARYAWAN ✦</p>
@@ -73,6 +74,22 @@ async function hitungUlangTotal(orderId){
   await api("/rest/v1/orders?id=eq." + orderId, { method: "PATCH", body: JSON.stringify({ total: total }) });
   return total;
 }
+async function loadLaporan(){
+  const selesai = await api("/rest/v1/orders?toko_id=eq." + tokoIdNow + "&status=eq.Selesai&order=tanggal.desc&limit=100");
+  const hariIni = new Date().toISOString().slice(0,10);
+  let omzetHariIni = 0, trxHariIni = 0, omzetTotal = 0;
+  selesai.forEach(o=>{ omzetTotal += Number(o.total); if(String(o.tanggal).slice(0,10)===hariIni){ omzetHariIni += Number(o.total); trxHariIni++; } });
+  let best = "-";
+  if(selesai.length){
+    const ids = selesai.slice(0,20).map(o=>o.id).join(",");
+    const det = await api("/rest/v1/order_detail?order_id=in.(" + ids + ")");
+    const menuAll = await api("/rest/v1/menu?toko_id=eq." + tokoIdNow);
+    const hitung = {}; det.forEach(d=>{ hitung[d.menu_id] = (hitung[d.menu_id]||0) + d.jumlah; });
+    let maxId = null, maxQty = 0; for(const k in hitung){ if(hitung[k]>maxQty){ maxQty=hitung[k]; maxId=k; } }
+    if(maxId){ const m = menuAll.find(x=>x.id===maxId); if(m) best = m.nama_menu + " x " + maxQty; }
+  }
+  document.getElementById("laporanBox").innerHTML = `<div class="laporanBox"><b>📊 LAPORAN HARI INI (${hariIni})</b><br><br><div class="cartItem"><span>Omzet Hari Ini</span><b style="color:#4da6ff;">Rp ${omzetHariIni.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Transaksi Hari Ini</span><b>${trxHariIni}x</b></div><div class="cartItem"><span>Total Semua Omzet</span><b>Rp ${omzetTotal.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Paling Laku</span><b>${best}</b></div></div>`;
+}
 async function cekToko(){
   document.getElementById("loginBox").style.display="none";
   document.getElementById("cekLisensi").style.display="block";
@@ -82,6 +99,7 @@ async function cekToko(){
   document.getElementById("judulToko").innerText = t.nama_toko + (tipeUsaha==="cafe" ? " ☕ CAFE" : " 🍽️ RESTO");
   if(t.lisensi_aktif===false){ document.getElementById("pesanLisensi").innerText="⛔ LISENSI NONAKTIF. Hubungi RAYSHA ID."; return; }
   document.getElementById("pesanLisensi").innerText = tipeUsaha==="resto" ? "✅ RESTO: Klik Meja Terisi buat liat Bill-nya" : "✅ CAFE: Pilih Meja > BAYAR LANGSUNG";
+  loadLaporan();
   const meja = await api("/rest/v1/meja?toko_id=eq." + t.id + "&order=nomor_meja.asc");
   const ordersAktif = await api("/rest/v1/orders?toko_id=eq." + t.id + "&status=eq.Baru&order=tanggal.asc");
   orderPerMeja = {}; ordersAktif.forEach(o=>{ orderPerMeja[o.meja_id] = o; });
