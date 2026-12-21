@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAYSHA ID - Super Admin Login</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:sans-serif;background:#0f0f0f;color:#fff;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;padding:20px}
+.box{background:#1a1a1a;padding:28px;border-radius:16px;width:100%;max-width:360px;text-align:center}
+h1{margin:0;font-size:24px;letter-spacing:2px}
+p{color:#aaa;font-size:13px}
+input{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #333;background:#222;color:#fff;box-sizing:border-box}
+button{width:100%;padding:13px;border:0;border-radius:10px;background:#22c55e;color:#000;font-weight:bold;font-size:16px;margin-top:10px}
+#msg{margin-top:12px;font-size:13px;color:#fbbf24}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>RAYSHA ID</h1>
+<p>Super Admin Login - Hanya Pemilik</p>
+<input id="email" type="email" placeholder="Email Super Admin">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">MASUK</button>
+<div id="msg"></div>
+</div>
+<script>
+const SUPABASE_URL = "https://ytebyxwtgxtdxxwujq.supabase.co
+const SUPABASE_KEY = "sb_publishable_KqyhxNWJf6rapYDg_Nn00w_R-72_mFx
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+async function login(){
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  document.getElementById('msg').innerText = "Lagi cek...";
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if(error){ document.getElementById('msg').innerText = "Gagal: " + error.message; }
+  else{ document.getElementById('msg').innerText = "BERHASIL MASUK! Selamat datang Super Admin."; }
+}
+</script>
+</body>
+</html>
