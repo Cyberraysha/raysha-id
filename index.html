@@ -27,13 +27,15 @@ hr{border:none;border-top:1px solid #333;margin:20px 0;}
 .menuItem b{color:white;}
 .menuItem small{color:#d4af37;}
 .harga{color:#ffe97a;font-weight:900;font-size:16px;white-space:nowrap;}
+.mejaChip{display:inline-block;background:#111;border:1px solid #d4af37;border-radius:20px;padding:8px 12px;margin:4px;font-size:13px;cursor:pointer;}
+.mejaChip.aktif{background:#d4af37;color:black;font-weight:900;}
 </style>
 </head>
 <body>
 <div class="card">
 <h1 class="logo">RAYSHA</h1>
 <div class="sub">✦ RAYSHA ID ✦</div>
-<div id="cekLisensi" style="display:none;"><h2 id="judulToko"></h2><p id="pesanLisensi"></p><div id="listMenuToko"></div></div>
+<div id="cekLisensi" style="display:none;"><h2 id="judulToko"></h2><p id="pesanLisensi"></p><div id="listMejaToko"></div><div id="listMenuToko"></div></div>
 <div id="loginBox">
 <p class="tagline">Sistem Manajemen<br><b style="color:white;">Cafe • Resto • UMKM</b><br>Kasir, Stok, Laporan & Karyawan<br>dalam 1 Sistem</p>
 <p class="fitur">✦ KASIR • STOK • LAPORAN • KARYAWAN ✦</p>
@@ -57,6 +59,7 @@ const URL = "https://ytebyxdwmzqogdvgzvfo.supabase.co";
 const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0ZWJ5eGR3bXpxb2dkdmd6dmZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzM2MTksImV4cCI6MjExMzQwOTYxOX0.7Gx4oGUsf99X15OhWqxvJfHBD2wly_cqgyfTCsIUFRg";
 const params = new URLSearchParams(window.location.search);
 const slugToko = params.get("toko");
+let mejaTerpilih = null;
 if(slugToko){ cekToko(); }
 async function cekToko(){
   document.getElementById("loginBox").style.display="none";
@@ -67,13 +70,22 @@ async function cekToko(){
   const t = data[0];
   document.getElementById("judulToko").innerText = t.nama_toko;
   if(t.lisensi_aktif===false){ document.getElementById("pesanLisensi").innerText="⛔ LISENSI NONAKTIF. Hubungi RAYSHA ID."; return; }
-  document.getElementById("pesanLisensi").innerText="✅ Selamat datang di " + t.nama_toko + " - Pilih Menu:";
+  document.getElementById("pesanLisensi").innerText="✅ Pilih Meja dulu, baru pilih Menu:";
+  const resJ = await fetch(URL + "/rest/v1/meja?toko_id=eq." + t.id + "&order=nomor_meja.asc", { headers: { "apikey": KEY, "Authorization": "Bearer " + KEY } });
+  const meja = await resJ.json();
+  let htmlJ = "<p style='color:#d4af37;margin:10px 0 4px;'>🪑 PILIH MEJA</p>";
+  meja.forEach(j=>{ htmlJ += `<span class="mejaChip" onclick="pilihMeja('${j.id}', this)">${j.nomor_meja} • ${j.status}</span>`; });
+  document.getElementById("listMejaToko").innerHTML = htmlJ;
   const resM = await fetch(URL + "/rest/v1/menu?toko_id=eq." + t.id + "&order=nama_menu.asc", { headers: { "apikey": KEY, "Authorization": "Bearer " + KEY } });
   const menu = await resM.json();
-  let html = "";
-  if(menu.length==0){ html = "<p>Belum ada menu.</p>"; }
+  let html = "<p style='color:#d4af37;margin:14px 0 4px;'>🍽️ MENU</p>";
   menu.forEach(m=>{ html += `<div class="menuItem"><div><b>${m.nama_menu}</b><br><small>${m.kategori} • Stok: ${m.stok}</small></div><div class="harga">Rp ${Number(m.harga_jual).toLocaleString('id-ID')}</div></div>`; });
   document.getElementById("listMenuToko").innerHTML = html;
+}
+function pilihMeja(id, el){
+  mejaTerpilih = id;
+  document.querySelectorAll(".mejaChip").forEach(c=>c.classList.remove("aktif"));
+  el.classList.add("aktif");
 }
 async function login(){
   document.getElementById("msg").innerText = "Lagi cek...";
