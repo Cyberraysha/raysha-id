@@ -11,7 +11,7 @@ body{margin:0;font-family:Arial;background:#000;color:white;min-height:100vh;dis
 .sub{color:#d4af37;letter-spacing:4px;font-size:11px;margin:6px 0 6px;}
 .tagline{font-size:13px;color:#ccc;margin:0 0 6px;line-height:1.5;}
 .fitur{font-size:11px;color:#d4af37;letter-spacing:1px;margin:0 0 20px;}
-input{width:100%;box-sizing:border-box;padding:14px;margin-bottom:12px;border-radius:10px;border:1px solid #444;background:#111;color:white;outline:none;}
+input,select{width:100%;box-sizing:border-box;padding:14px;margin-bottom:12px;border-radius:10px;border:1px solid #444;background:#111;color:white;outline:none;}
 input:focus{border-color:#d4af37;}
 button{width:100%;padding:14px;border:none;border-radius:10px;background:linear-gradient(180deg,#ffe97a,#d4af37,#a67c00);font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 0 #7a5c00;}
 button:active{transform:translateY(2px);}
@@ -23,19 +23,21 @@ hr{border:none;border-top:1px solid #333;margin:20px 0;}
 .tokoItem small{color:#aaa;}
 .btnOff{background:linear-gradient(180deg,#ff7a7a,#c00,#800) !important;color:white;box-shadow:0 4px 0 #500 !important;margin-top:8px;}
 .btnOn{background:linear-gradient(180deg,#7aff8a,#0a0,#050) !important;color:white;box-shadow:0 4px 0 #030 !important;margin-top:8px;}
-.menuItem{background:#111;border:1px solid #d4af37;border-radius:12px;padding:12px;margin-bottom:10px;text-align:left;display:flex;justify-content:space-between;align-items:center;}
+.menuItem{background:#111;border:1px solid #d4af37;border-radius:12px;padding:12px;margin-bottom:10px;text-align:left;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
 .menuItem b{color:white;}
 .menuItem small{color:#d4af37;}
 .harga{color:#ffe97a;font-weight:900;font-size:16px;white-space:nowrap;}
 .mejaChip{display:inline-block;background:#111;border:1px solid #d4af37;border-radius:20px;padding:8px 12px;margin:4px;font-size:13px;cursor:pointer;}
 .mejaChip.aktif{background:#d4af37;color:black;font-weight:900;}
+.cartBox{background:#111;border:1px solid #d4af37;border-radius:12px;padding:12px;margin-top:12px;text-align:left;}
+.cartItem{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px;}
 </style>
 </head>
 <body>
 <div class="card">
 <h1 class="logo">RAYSHA</h1>
 <div class="sub">✦ RAYSHA ID ✦</div>
-<div id="cekLisensi" style="display:none;"><h2 id="judulToko"></h2><p id="pesanLisensi"></p><div id="listMejaToko"></div><div id="listMenuToko"></div></div>
+<div id="cekLisensi" style="display:none;"><h2 id="judulToko"></h2><p id="pesanLisensi"></p><div id="listMejaToko"></div><div id="listMenuToko"></div><div id="keranjangBox"></div></div>
 <div id="loginBox">
 <p class="tagline">Sistem Manajemen<br><b style="color:white;">Cafe • Resto • UMKM</b><br>Kasir, Stok, Laporan & Karyawan<br>dalam 1 Sistem</p>
 <p class="fitur">✦ KASIR • STOK • LAPORAN • KARYAWAN ✦</p>
@@ -59,7 +61,7 @@ const URL = "https://ytebyxdwmzqogdvgzvfo.supabase.co";
 const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0ZWJ5eGR3bXpxb2dkdmd6dmZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzM2MTksImV4cCI6MjExMzQwOTYxOX0.7Gx4oGUsf99X15OhWqxvJfHBD2wly_cqgyfTCsIUFRg";
 const params = new URLSearchParams(window.location.search);
 const slugToko = params.get("toko");
-let mejaTerpilih = null;
+let mejaTerpilih = null, tokoIdNow = null, keranjang = [];
 if(slugToko){ cekToko(); }
 async function cekToko(){
   document.getElementById("loginBox").style.display="none";
@@ -67,10 +69,10 @@ async function cekToko(){
   const res = await fetch(URL + "/rest/v1/toko?slug=eq." + slugToko, { headers: { "apikey": KEY, "Authorization": "Bearer " + KEY } });
   const data = await res.json();
   if(data.length==0){ document.getElementById("judulToko").innerText="Toko tidak ditemukan"; return; }
-  const t = data[0];
+  const t = data[0]; tokoIdNow = t.id;
   document.getElementById("judulToko").innerText = t.nama_toko;
   if(t.lisensi_aktif===false){ document.getElementById("pesanLisensi").innerText="⛔ LISENSI NONAKTIF. Hubungi RAYSHA ID."; return; }
-  document.getElementById("pesanLisensi").innerText="✅ Pilih Meja dulu, baru pilih Menu:";
+  document.getElementById("pesanLisensi").innerText="✅ Pilih Meja, tap Menu buat masuk keranjang:";
   const resJ = await fetch(URL + "/rest/v1/meja?toko_id=eq." + t.id + "&order=nomor_meja.asc", { headers: { "apikey": KEY, "Authorization": "Bearer " + KEY } });
   const meja = await resJ.json();
   let htmlJ = "<p style='color:#d4af37;margin:10px 0 4px;'>🪑 PILIH MEJA</p>";
@@ -78,14 +80,38 @@ async function cekToko(){
   document.getElementById("listMejaToko").innerHTML = htmlJ;
   const resM = await fetch(URL + "/rest/v1/menu?toko_id=eq." + t.id + "&order=nama_menu.asc", { headers: { "apikey": KEY, "Authorization": "Bearer " + KEY } });
   const menu = await resM.json();
-  let html = "<p style='color:#d4af37;margin:14px 0 4px;'>🍽️ MENU</p>";
-  menu.forEach(m=>{ html += `<div class="menuItem"><div><b>${m.nama_menu}</b><br><small>${m.kategori} • Stok: ${m.stok}</small></div><div class="harga">Rp ${Number(m.harga_jual).toLocaleString('id-ID')}</div></div>`; });
+  let html = "<p style='color:#d4af37;margin:14px 0 4px;'>🍽️ MENU - TAP BUAT TAMBAH</p>";
+  menu.forEach(m=>{ html += `<div class="menuItem" onclick="tambahKeranjang('${m.id}','${m.nama_menu}',${m.harga_jual})"><div><b>${m.nama_menu}</b><br><small>${m.kategori} • Stok: ${m.stok}</small></div><div class="harga">Rp ${Number(m.harga_jual).toLocaleString('id-ID')}</div></div>`; });
   document.getElementById("listMenuToko").innerHTML = html;
+  renderKeranjang();
 }
-function pilihMeja(id, el){
-  mejaTerpilih = id;
-  document.querySelectorAll(".mejaChip").forEach(c=>c.classList.remove("aktif"));
-  el.classList.add("aktif");
+function pilihMeja(id, el){ mejaTerpilih = id; document.querySelectorAll(".mejaChip").forEach(c=>c.classList.remove("aktif")); el.classList.add("aktif"); }
+function tambahKeranjang(id, nama, harga){
+  const ada = keranjang.find(k=>k.id===id);
+  if(ada){ ada.jumlah++; } else { keranjang.push({id, nama, harga, jumlah:1}); }
+  renderKeranjang();
+}
+function renderKeranjang(){
+  let total = 0; let html = "<div class='cartBox'><b>🛒 KERANJANG</b><br><br>";
+  if(keranjang.length==0){ html += "<small>Belum ada menu.</small>"; }
+  keranjang.forEach(k=>{ const sub = k.harga*k.jumlah; total+=sub; html += `<div class="cartItem"><span>${k.nama} x ${k.jumlah}</span><span>Rp ${sub.toLocaleString('id-ID')}</span></div>`; });
+  html += `<hr><div class="cartItem"><b>TOTAL</b><b>Rp ${total.toLocaleString('id-ID')}</b></div>`;
+  html += `<select id="metodeBayar"><option>Cash</option><option>QRIS</option><option>Transfer</option></select>`;
+  html += `<button onclick="bayar(${total})">💰 BAYAR - Rp ${total.toLocaleString('id-ID')}</button></div>`;
+  document.getElementById("keranjangBox").innerHTML = html;
+}
+async function bayar(total){
+  if(!mejaTerpilih){ alert("Pilih Meja dulu!"); return; }
+  if(keranjang.length==0){ alert("Keranjang kosong!"); return; }
+  const metode = document.getElementById("metodeBayar").value;
+  const res = await fetch(URL + "/rest/v1/orders", { method: "POST", headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json", "Prefer": "return=representation" }, body: JSON.stringify({ toko_id: tokoIdNow, meja_id: mejaTerpilih, metode_bayar: metode, total: total, status: "Selesai" }) });
+  const order = await res.json();
+  if(!order[0]){ alert("Gagal order"); return; }
+  for(const k of keranjang){
+    await fetch(URL + "/rest/v1/order_detail", { method: "POST", headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ order_id: order[0].id, menu_id: k.id, jumlah: k.jumlah, harga: k.harga, subtotal: k.harga*k.jumlah }) });
+  }
+  alert("✅ ORDER BERHASIL! Total Rp " + total.toLocaleString('id-ID'));
+  keranjang = []; renderKeranjang();
 }
 async function login(){
   document.getElementById("msg").innerText = "Lagi cek...";
