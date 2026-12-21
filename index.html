@@ -23,16 +23,20 @@ hr{border:none;border-top:1px solid #333;margin:20px 0;}
 .tokoItem small{color:#aaa;}
 .btnOff{background:linear-gradient(180deg,#ff7a7a,#c00,#800) !important;color:white;box-shadow:0 4px 0 #500 !important;margin-top:8px;}
 .btnOn{background:linear-gradient(180deg,#7aff8a,#0a0,#050) !important;color:white;box-shadow:0 4px 0 #030 !important;margin-top:8px;}
+.menuItem{background:#111;border:1px solid #d4af37;border-radius:12px;padding:12px;margin-bottom:10px;text-align:left;display:flex;justify-content:space-between;align-items:center;}
+.menuItem b{color:white;}
+.menuItem small{color:#d4af37;}
+.harga{color:#ffe97a;font-weight:900;font-size:16px;white-space:nowrap;}
 </style>
 </head>
 <body>
 <div class="card">
 <h1 class="logo">RAYSHA</h1>
 <div class="sub">✦ RAYSHA ID ✦</div>
+<div id="cekLisensi" style="display:none;"><h2 id="judulToko"></h2><p id="pesanLisensi"></p><div id="listMenuToko"></div></div>
+<div id="loginBox">
 <p class="tagline">Sistem Manajemen<br><b style="color:white;">Cafe • Resto • UMKM</b><br>Kasir, Stok, Laporan & Karyawan<br>dalam 1 Sistem</p>
 <p class="fitur">✦ KASIR • STOK • LAPORAN • KARYAWAN ✦</p>
-<div id="cekLisensi" style="display:none;"><h2 id="judulToko"></h2><p id="pesanLisensi"></p></div>
-<div id="loginBox">
 <input id="email" placeholder="Email Super Admin">
 <input id="password" type="password" placeholder="Password">
 <button onclick="login()">MASUK</button>
@@ -62,8 +66,14 @@ async function cekToko(){
   if(data.length==0){ document.getElementById("judulToko").innerText="Toko tidak ditemukan"; return; }
   const t = data[0];
   document.getElementById("judulToko").innerText = t.nama_toko;
-  if(t.lisensi_aktif===false){ document.getElementById("pesanLisensi").innerText="⛔ LISENSI NONAKTIF. Hubungi RAYSHA ID."; }
-  else{ document.getElementById("pesanLisensi").innerText="✅ Toko Aktif. Selamat datang di " + t.nama_toko; }
+  if(t.lisensi_aktif===false){ document.getElementById("pesanLisensi").innerText="⛔ LISENSI NONAKTIF. Hubungi RAYSHA ID."; return; }
+  document.getElementById("pesanLisensi").innerText="✅ Selamat datang di " + t.nama_toko + " - Pilih Menu:";
+  const resM = await fetch(URL + "/rest/v1/menu?toko_id=eq." + t.id + "&order=nama_menu.asc", { headers: { "apikey": KEY, "Authorization": "Bearer " + KEY } });
+  const menu = await resM.json();
+  let html = "";
+  if(menu.length==0){ html = "<p>Belum ada menu.</p>"; }
+  menu.forEach(m=>{ html += `<div class="menuItem"><div><b>${m.nama_menu}</b><br><small>${m.kategori} • Stok: ${m.stok}</small></div><div class="harga">Rp ${Number(m.harga_jual).toLocaleString('id-ID')}</div></div>`; });
+  document.getElementById("listMenuToko").innerHTML = html;
 }
 async function login(){
   document.getElementById("msg").innerText = "Lagi cek...";
