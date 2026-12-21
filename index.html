@@ -18,6 +18,11 @@ button:active{transform:translateY(2px);}
 #msg{margin-top:12px;font-size:14px;color:#ffe97a;min-height:20px;}
 #hasilLink{color:#ffe97a;word-break:break-all;font-size:14px;}
 hr{border:none;border-top:1px solid #333;margin:20px 0;}
+.tokoItem{background:#111;border:1px solid #333;border-radius:12px;padding:12px;margin-bottom:10px;text-align:left;}
+.tokoItem b{color:white;}
+.tokoItem small{color:#aaa;}
+.btnOff{background:linear-gradient(180deg,#ff7a7a,#c00,#800) !important;color:white;box-shadow:0 4px 0 #500 !important;margin-top:8px;}
+.btnOn{background:linear-gradient(180deg,#7aff8a,#0a0,#050) !important;color:white;box-shadow:0 4px 0 #030 !important;margin-top:8px;}
 </style>
 </head>
 <body>
@@ -25,46 +30,70 @@ hr{border:none;border-top:1px solid #333;margin:20px 0;}
 <h1 class="logo">RAYSHA</h1>
 <div class="sub">✦ RAYSHA ID ✦</div>
 <p class="tagline">Sistem Manajemen<br><b style="color:white;">Cafe • Resto • UMKM</b><br>Kasir, Stok, Laporan & Karyawan<br>dalam 1 Sistem</p>
-<p class="fitur">✦ KASIR &nbsp;•&nbsp; STOK &nbsp;•&nbsp; LAPORAN &nbsp;•&nbsp; KARYAWAN ✦</p>
+<p class="fitur">✦ KASIR • STOK • LAPORAN • KARYAWAN ✦</p>
+<div id="cekLisensi" style="display:none;"><h2 id="judulToko"></h2><p id="pesanLisensi"></p></div>
+<div id="loginBox">
 <input id="email" placeholder="Email Super Admin">
 <input id="password" type="password" placeholder="Password">
 <button onclick="login()">MASUK</button>
 <div id="msg"></div>
+</div>
 <div id="buatToko" style="display:none;">
 <hr>
 <input id="namaToko" placeholder="Nama toko, contoh: Toko Budi">
 <button onclick="buatToko()">✦ BUAT LINK TOKO ✦</button>
 <p id="hasilLink"></p>
+<hr>
+<h3 style="color:#d4af37;">DAFTAR TOKO</h3>
+<div id="listToko"></div>
 </div>
 </div>
 <script>
 const URL = "https://ytebyxdwmzqogdvgzvfo.supabase.co";
 const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0ZWJ5eGR3bXpxb2dkdmd6dmZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzM2MTksImV4cCI6MjExMzQwOTYxOX0.7Gx4oGUsf99X15OhWqxvJfHBD2wly_cqgyfTCsIUFRg";
+const params = new URLSearchParams(window.location.search);
+const slugToko = params.get("toko");
+if(slugToko){ cekToko(); }
+async function cekToko(){
+  document.getElementById("loginBox").style.display="none";
+  document.getElementById("cekLisensi").style.display="block";
+  const res = await fetch(URL + "/rest/v1/toko?slug=eq." + slugToko, { headers: { "apikey": KEY, "Authorization": "Bearer " + KEY } });
+  const data = await res.json();
+  if(data.length==0){ document.getElementById("judulToko").innerText="Toko tidak ditemukan"; return; }
+  const t = data[0];
+  document.getElementById("judulToko").innerText = t.nama_toko;
+  if(t.lisensi_aktif===false){ document.getElementById("pesanLisensi").innerText="⛔ LISENSI NONAKTIF. Hubungi RAYSHA ID."; }
+  else{ document.getElementById("pesanLisensi").innerText="✅ Toko Aktif. Selamat datang di " + t.nama_toko; }
+}
 async function login(){
   document.getElementById("msg").innerText = "Lagi cek...";
   const email = document.getElementById("email").value;
   const password = document.getElementById("password").value;
-  try{
-    const res = await fetch(URL + "/auth/v1/token?grant_type=password", {
-      method: "POST",
-      headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ email: email, password: password })
-    });
-    const data = await res.json();
-    if(data.error){ document.getElementById("msg").innerText = "Gagal: " + data.error.message; }
-    else{ document.getElementById("msg").innerText = "BERHASIL MASUK! Selamat datang Super Admin."; document.getElementById("buatToko").style.display = "block"; }
-  }catch(e){ document.getElementById("msg").innerText = "Error: " + e.message; }
+  const res = await fetch(URL + "/auth/v1/token?grant_type=password", { method: "POST", headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ email: email, password: password }) });
+  const data = await res.json();
+  if(data.error){ document.getElementById("msg").innerText = "Gagal: " + data.error.message; }
+  else{ document.getElementById("msg").innerText = "BERHASIL MASUK!"; document.getElementById("buatToko").style.display = "block"; loadToko(); }
 }
 async function buatToko(){
   const nama = document.getElementById("namaToko").value;
   const slug = nama.toLowerCase().split(" ").join("-");
-  const res = await fetch(URL + "/rest/v1/toko", {
-    method: "POST",
-    headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json", "Prefer": "return=representation" },
-    body: JSON.stringify({ nama_toko: nama, slug: slug })
-  });
-  if(res.ok){ document.getElementById("hasilLink").innerText = "Link toko: https://raysha-id.vercel.app/?toko=" + slug; }
+  const res = await fetch(URL + "/rest/v1/toko", { method: "POST", headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json", "Prefer": "return=representation" }, body: JSON.stringify({ nama_toko: nama, slug: slug }) });
+  if(res.ok){ document.getElementById("hasilLink").innerText = "Link: https://raysha-id.vercel.app/?toko=" + slug; loadToko(); }
   else{ document.getElementById("hasilLink").innerText = "Gagal bikin toko"; }
+}
+async function loadToko(){
+  const res = await fetch(URL + "/rest/v1/toko?order=created_at.desc", { headers: { "apikey": KEY, "Authorization": "Bearer " + KEY } });
+  const data = await res.json();
+  let html = "";
+  data.forEach(t=>{
+    const aktif = t.lisensi_aktif!==false;
+    html += `<div class="tokoItem"><b>${t.nama_toko}</b><br><small>?toko=${t.slug} - ${aktif?"✅ AKTIF":"⛔ NONAKTIF"}</small><br><button class="${aktif?"btnOff":"btnOn"}" onclick="toggleLisensi('${t.id}', ${!aktif})">${aktif?"MATIIN LISENSI":"HIDUPIN LISENSI"}</button></div>`;
+  });
+  document.getElementById("listToko").innerHTML = html;
+}
+async function toggleLisensi(id, nilaiBaru){
+  await fetch(URL + "/rest/v1/toko?id=eq." + id, { method: "PATCH", headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ lisensi_aktif: nilaiBaru }) });
+  loadToko();
 }
 </script>
 </body>
