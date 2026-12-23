@@ -43,6 +43,7 @@ hr{border:none;border-top:1px solid #333;margin:20px 0;}
 .btnBatal{background:linear-gradient(180deg,#ff7a7a,#c00,#800) !important;color:white;box-shadow:0 4px 0 #500 !important;margin-top:8px;}
 .btnSplit{background:linear-gradient(180deg,#ffe97a,#d4af37,#a67c00) !important;color:black;}
 .qrBox{background:white;color:black;border-radius:12px;padding:16px;margin-top:12px;text-align:center;}
+@media print{ body *{visibility:hidden !important;} #strukBox, #strukBox *{visibility:visible !important;} #strukBox{position:absolute;left:0;top:0;width:100%;} .card{box-shadow:none !important;border:none !important;} }
 </style>
 </head>
 <body>
@@ -176,7 +177,7 @@ function kurangKeranjang(id){
   renderKeranjang();
 }
 async function loadLaporan(){
-  if(isQRMode){ document.getElementById("laporanBox").innerHTML = ""; return; }
+  if(isQRMode){ document.getElementById("laporanBox").innerHTML = ""; document.getElementById("laporanBox").style.display="none"; return; }
   const selesai = await api("/rest/v1/orders?toko_id=eq." + tokoIdNow + "&status=eq.Selesai&order=tanggal.desc&limit=100");
   const hariIni = new Date().toISOString().slice(0,10);
   let omzetHariIni = 0, trxHariIni = 0, omzetTotal = 0;
@@ -211,7 +212,7 @@ async function cekToko(){
   document.getElementById("logoTokoBox").innerHTML = logoTokoNow ? `<img src="${logoTokoNow}" style="max-width:90px;max-height:90px;border-radius:12px;border:1px solid #d4af37;">` : "";
   if(t.lisensi_aktif===false){ document.getElementById("pesanLisensi").innerText="⛔ LISENSI NONAKTIF. Hubungi RAYSHA ID."; return; }
   document.getElementById("pesanLisensi").innerText = isQRMode ? "📱 MODE CUSTOMER - " + mejaQR + " - Pilih menu, pesan, tunggu di meja" : (tipeUsaha==="resto" ? "✅ RESTO: Klik Meja Terisi buat liat Bill-nya" : "✅ CAFE: Pilih Meja > BAYAR LANGSUNG");
-  loadLaporan();
+  if(isQRMode){ document.getElementById("laporanBox").innerHTML=""; document.getElementById("laporanBox").style.display="none"; } else { document.getElementById("laporanBox").style.display="block"; loadLaporan(); }
   const meja = await api("/rest/v1/meja?toko_id=eq." + t.id + "&order=nomor_meja.asc");
   listMejaAll = meja;
   const ordersAktif = await api("/rest/v1/orders?toko_id=eq." + t.id + "&status=eq.Baru&order=tanggal.asc");
