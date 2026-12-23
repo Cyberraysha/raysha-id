@@ -1,195 +1,28 @@
 <!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RAYSHA ID</title>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RAYSHA ID</title>
+<style>*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#0f0f0f;color:#fff}.wrap{max-width:480px;margin:0 auto;padding:16px}.card{background:#1c1c1c;border:1px solid #333;border-radius:14px;padding:14px;margin-bottom:12px}input,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #333;background:#111;color:#fff}button{width:100%;padding:12px;border:none;border-radius:10px;background:#C9A227;font-weight:bold}button.kecil{width:auto;padding:8px 12px;margin:3px}.hidden{display:none}.msg{text-align:center;color:#7CFC00;min-height:18px}.err{text-align:center;color:#ff6b6b;font-size:12px;word-break:break-all}</style></head>
+<body><div class="wrap">
+<div id="boxLogin" class="card"><h2 style="text-align:center;color:#C9A227">RAYSHA ID</h2><div style="text-align:center;color:#aaa">Super Admin Login</div>
+<input id="email" placeholder="Email"><input id="password" type="password" placeholder="Password"><button onclick="login()">MASUK</button><div id="msg" class="msg"></div><div id="errBox" class="err"></div><div style="text-align:center;color:#aaa;font-size:12px">Link toko: ?toko=slug-toko</div></div>
+<div id="boxAdmin" class="card hidden"><h2 style="text-align:center;color:#C9A227">ADMIN</h2><button onclick="logout()">LOGOUT</button><hr><h3>BUAT TOKO</h3><input id="newSlug" placeholder="slug, contoh: toko-baru"><input id="newNama" placeholder="Nama Toko"><button onclick="buatToko()">+ BUAT TOKO</button><div id="msgToko" class="msg"></div><div id="listToko"></div><hr><h3>SETTING TOKO</h3><select id="setTokoId" onchange="loadSettingToko()"><option value="">-- Pilih Toko --</option></select><input id="setNama" placeholder="Nama"><input id="setLogo" placeholder="Logo"><input id="setAlamat" placeholder="Alamat"><input id="setWarna" type="color" value="#C9A227"><div><button class="kecil" onclick="setWarna('#C9A227')">EMAS</button><button class="kecil" onclick="setWarna('#22C55E')">HIJAU</button><button class="kecil" onclick="setWarna('#0066CC')">BIRU</button><button class="kecil" onclick="setWarna('#DC2626')">MERAH</button></div><input id="setHeader" placeholder="Header Struk"><input id="setFooter" placeholder="Footer Struk"><button onclick="simpanSettingToko()">SIMPAN SETTING</button><div id="msgSet" class="msg"></div></div>
+<div id="boxToko" class="card hidden"><div id="tokoLogo" style="font-size:40px;text-align:center">🍽️</div><h2 id="tokoNama" style="text-align:center;color:#C9A227">Toko</h2><div id="tokoAlamat" style="text-align:center;color:#aaa"></div><div id="tokoHeader" style="text-align:center;color:#aaa"></div><div class="card" style="background:#111">KASIR TES 2.2 - Warna judul harus ikut setting</div><div id="tokoFooter" style="text-align:center;color:#aaa"></div></div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-:root{ --emas:#C9A227; }
-*{ box-sizing:border-box; font-family:Arial,sans-serif; }
-body{ margin:0; background:#0f0f0f; color:#fff; }
-.wrap{ max-width:480px; margin:0 auto; padding:16px; }
-.card{ background:#1c1c1c; border:1px solid #333; border-radius:14px; padding:14px; margin-bottom:12px; }
-input,select,textarea{ width:100%; padding:11px; margin:6px 0; border-radius:10px; border:1px solid #333; background:#111; color:#fff; }
-button{ width:100%; padding:12px; border:none; border-radius:10px; background:var(--emas); color:#000; font-weight:bold; cursor:pointer; margin-top:6px; }
-button.kecil{ width:auto; padding:8px 12px; margin:3px; }
-.logo{ width:90px; height:90px; border:3px solid var(--emas); border-radius:50%; object-fit:cover; background:#222; display:flex; align-items:center; justify-content:center; font-size:36px; margin:0 auto; }
-h2{ color:var(--emas); text-align:center; margin:8px 0; }
-.small{ font-size:12px; color:#aaa; text-align:center; }
-.msg{ text-align:center; color:#7CFC00; margin-top:8px; min-height:18px; }
-.row{ display:flex; gap:8px; }
-.hidden{ display:none; }
-</style>
-</head>
-<body>
-<div class="wrap">
-
-<!-- LOGIN -->
-<div id="boxLogin" class="card">
-  <h2>RAYSHA ID</h2>
-  <div class="small">Super Admin Login</div>
-  <input id="email" placeholder="Email">
-  <input id="password" type="password" placeholder="Password">
-  <button onclick="login()">MASUK</button>
-  <div id="msg" class="msg"></div>
-  <div class="small" style="margin-top:10px">Link toko: ?toko=slug-toko</div>
-</div>
-
-<!-- ADMIN -->
-<div id="boxAdmin" class="card hidden">
-  <h2>ADMIN RAYSHA ID</h2>
-  <button onclick="logout()">LOGOUT</button>
-  <hr>
-  <h3>BUAT TOKO BARU</h3>
-  <input id="newSlug" placeholder="slug toko, contoh: toko-baru">
-  <input id="newNama" placeholder="Nama Toko">
-  <button onclick="buatToko()">+ BUAT TOKO</button>
-  <div id="msgToko" class="msg"></div>
-  <div id="listToko"></div>
-  <hr>
-  <h3>SETTING TOKO</h3>
-  <select id="setTokoId" onchange="loadSettingToko()"><option value="">-- Pilih Toko --</option></select>
-  <input id="setNama" placeholder="Nama Toko">
-  <input id="setLogo" placeholder="Logo (huruf / link gambar)">
-  <input id="setAlamat" placeholder="Alamat Toko">
-  <label>Warna Toko</label>
-  <input id="setWarna" type="color" value="#C9A227">
-  <div class="row">
-    <button class="kecil" onclick="setWarna('#C9A227')">EMAS</button>
-    <button class="kecil" onclick="setWarna('#22C55E')">HIJAU</button>
-    <button class="kecil" onclick="setWarna('#0066CC')">BIRU</button>
-    <button class="kecil" onclick="setWarna('#DC2626')">MERAH</button>
-  </div>
-  <input id="setHeader" placeholder="Header Struk">
-  <input id="setFooter" placeholder="Footer Struk">
-  <button onclick="simpanSettingToko()">💾 SIMPAN SETTING</button>
-  <div id="msgSet" class="msg"></div>
-</div>
-
-<!-- TOKO -->
-<div id="boxToko" class="card hidden">
-  <div id="tokoLogo" class="logo">🍽️</div>
-  <h2 id="tokoNama">Toko</h2>
-  <div id="tokoAlamat" class="small"></div>
-  <div id="tokoHeader" class="small"></div>
-  <div class="card" style="background:#111">
-    <b>KASIR - TES 2.2</b><br>
-    <span class="small">Warna judul + logo di atas harus ikut warna yang lu set di Admin. Header struk di atas, footer struk di bawah.</span>
-    <div id="tokoFooter" class="small" style="margin-top:12px"></div>
-  </div>
-  <button onclick="location.href=location.pathname">KE ADMIN</button>
-</div>
-
-</div>
 <script>
-const SUPABASE_URL = "https://ytebyxdwmzqogdvgzvfo.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0ZWJ5eGR3bXpxb2dkdmd6dmZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzM2MTksImV4cCI6MjExMzQwOTYxOX0.7Gx4oGUsf99X15OhWqxvJfHBD2wly_cqgyfTCsIUFRg";
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let currentToko = null;
-
-function setWarna(w){ document.getElementById("setWarna").value = w; }
-
-async function login(){
-  const email = document.getElementById("email").value;
-  const pass = document.getElementById("password").value;
-  document.getElementById("msg").innerText = "Lagi cek...";
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password: pass });
-  if(error){ document.getElementById("msg").innerText = "Gagal: " + error.message; return; }
-  document.getElementById("msg").innerText = "BERHASIL MASUK!";
-  showAdmin();
-}
+window.onerror = function(m){ var e=document.getElementById("errBox"); if(e) e.innerText = "JS ERROR: " + m; };
+var SUPABASE_URL = "https://ytebyxdwmzqogdvgzvfo.supabase.co";
+var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0ZWJ5eGR3bXpxb2dkdmd6dmZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzM2MTksImV4cCI6MjExMzQwOTYxOX0.7Gx4oGUsf99X15OhWqxvJfHBD2wly_cqgyfTCsIUFRg";
+var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+function setWarna(w){ document.getElementById("setWarna").value=w; }
+async function login(){ document.getElementById("msg").innerText="Lagi cek..."; var email=document.getElementById("email").value; var pass=document.getElementById("password").value; var r=await supabase.auth.signInWithPassword({email:email,password:pass}); if(r.error){ document.getElementById("msg").innerText="Gagal: "+r.error.message; return; } document.getElementById("msg").innerText="BERHASIL MASUK!"; showAdmin(); }
 async function logout(){ await supabase.auth.signOut(); location.reload(); }
-
-async function showAdmin(){
-  document.getElementById("boxLogin").classList.add("hidden");
-  document.getElementById("boxAdmin").classList.remove("hidden");
-  loadToko();
-}
-
-async function buatToko(){
-  const slug = document.getElementById("newSlug").value.trim().toLowerCase();
-  const nama = document.getElementById("newNama").value.trim();
-  if(!slug || !nama){ alert("Isi slug + nama dulu!"); return; }
-  const { error } = await supabase.from("tokos").insert([{ slug, nama }]);
-  if(error){ document.getElementById("msgToko").innerText = "Gagal: " + error.message; }
-  else { document.getElementById("msgToko").innerText = "✅ Toko dibuat! Link: ?toko=" + slug; loadToko(); }
-}
-
-async function loadToko(){
-  const { data } = await supabase.from("tokos").select("*").order("id", { ascending:false });
-  const sel = document.getElementById("setTokoId");
-  sel.innerHTML = '<option value="">-- Pilih Toko --</option>';
-  let html = "";
-  (data||[]).forEach(t=>{
-    sel.innerHTML += `<option value="${t.id}">${t.nama} (${t.slug})</option>`;
-    html += `<div class="card" style="background:#111"> <b>${t.nama}</b><br><span class="small">?toko=${t.slug} | Aktif: ${t.aktif ? "YA" : "TIDAK"}</span><br><button class="kecil" onclick="toggleAktif(${t.id}, ${!t.aktif})">${t.aktif ? "MATIIN" : "HIDUPIN"}</button> <button class="kecil" onclick="copyLink('${t.slug}')">COPY LINK</button></div>`;
-  });
-  document.getElementById("listToko").innerHTML = html;
-}
-
-async function toggleAktif(id, val){
-  await supabase.from("tokos").update({ aktif: val }).eq("id", id);
-  loadToko();
-}
-function copyLink(slug){
-  const link = location.origin + location.pathname + "?toko=" + slug;
-  navigator.clipboard.writeText(link);
-  alert("Link ke-copy: " + link);
-}
-
-// === SETTING TOKO - SEMUA KE SUPABASE, NO LOCALSTORAGE ===
-async function loadSettingToko(){
-  const id = document.getElementById("setTokoId").value;
-  if(!id) return;
-  const { data } = await supabase.from("tokos").select("*").eq("id", id).single();
-  if(!data) return;
-  document.getElementById("setNama").value = data.nama || "";
-  document.getElementById("setLogo").value = data.logo || "";
-  document.getElementById("setAlamat").value = data.alamat || "";
-  document.getElementById("setWarna").value = data.warna_tema || "#C9A227";
-  document.getElementById("setHeader").value = data.header_struk || "";
-  document.getElementById("setFooter").value = data.footer_struk || "";
-  document.getElementById("msgSet").innerText = "Setting ke-load dari Supabase ✅";
-}
-
-async function simpanSettingToko(){
-  const id = document.getElementById("setTokoId").value;
-  if(!id){ alert("Pilih toko dulu!"); return; }
-  const payload = {
-    nama: document.getElementById("setNama").value,
-    logo: document.getElementById("setLogo").value,
-    alamat: document.getElementById("setAlamat").value,
-    warna_tema: document.getElementById("setWarna").value,
-    header_struk: document.getElementById("setHeader").value,
-    footer_struk: document.getElementById("setFooter").value
-  };
-  const { error } = await supabase.from("tokos").update(payload).eq("id", id);
-  if(error){ document.getElementById("msgSet").innerText = "Gagal: " + error.message; }
-  else { document.getElementById("msgSet").innerText = "✅ Setting tersimpan di Supabase!"; loadToko(); }
-}
-
-// === HALAMAN TOKO - BACA DARI SUPABASE ===
-async function cekToko(){
-  const params = new URLSearchParams(location.search);
-  const slug = params.get("toko");
-  if(!slug) return;
-  const { data } = await supabase.from("tokos").select("*").eq("slug", slug).single();
-  if(!data){ alert("Toko tidak ditemukan!"); return; }
-  if(!data.aktif){ alert("Toko ini nonaktif!"); return; }
-  currentToko = data;
-  document.getElementById("boxLogin").classList.add("hidden");
-  document.getElementById("boxToko").classList.remove("hidden");
-  document.getElementById("tokoNama").innerText = data.nama || slug;
-  document.getElementById("tokoAlamat").innerText = data.alamat || "";
-  document.getElementById("tokoHeader").innerText = data.header_struk || "";
-  document.getElementById("tokoFooter").innerText = data.footer_struk || "";
-  document.getElementById("tokoLogo").innerText = data.logo || "🍽️";
-  if(data.warna_tema){ document.documentElement.style.setProperty("--emas", data.warna_tema); }
-}
-
+async function showAdmin(){ document.getElementById("boxLogin").classList.add("hidden"); document.getElementById("boxAdmin").classList.remove("hidden"); loadToko(); }
+async function buatToko(){ var slug=document.getElementById("newSlug").value.trim().toLowerCase(); var nama=document.getElementById("newNama").value.trim(); if(!slug||!nama){ alert("Isi slug + nama"); return; } var r=await supabase.from("tokos").insert([{slug:slug,nama:nama}]); if(r.error){ document.getElementById("msgToko").innerText="Gagal: "+r.error.message; } else { document.getElementById("msgToko").innerText="Toko dibuat!"; loadToko(); } }
+async function loadToko(){ var r=await supabase.from("tokos").select("*").order("id",{ascending:false}); var sel=document.getElementById("setTokoId"); sel.innerHTML='<option value="">-- Pilih Toko --</option>'; var html=""; (r.data||[]).forEach(function(t){ sel.innerHTML+='<option value="'+t.id+'">'+t.nama+' ('+t.slug+')</option>'; html+='<div class="card" style="background:#111"><b>'+t.nama+'</b><br><span>?toko='+t.slug+'</span><br><button class="kecil" onclick="toggleAktif('+t.id+','+(!t.aktif)+')">'+(t.aktif?"MATIIN":"HIDUPIN")+'</button></div>'; }); document.getElementById("listToko").innerHTML=html; }
+async function toggleAktif(id,val){ await supabase.from("tokos").update({aktif:val}).eq("id",id); loadToko(); }
+async function loadSettingToko(){ var id=document.getElementById("setTokoId").value; if(!id) return; var r=await supabase.from("tokos").select("*").eq("id",id).single(); if(!r.data) return; document.getElementById("setNama").value=r.data.nama||""; document.getElementById("setLogo").value=r.data.logo||""; document.getElementById("setAlamat").value=r.data.alamat||""; document.getElementById("setWarna").value=r.data.warna_tema||"#C9A227"; document.getElementById("setHeader").value=r.data.header_struk||""; document.getElementById("setFooter").value=r.data.footer_struk||""; document.getElementById("msgSet").innerText="Ke-load dari Supabase"; }
+async function simpanSettingToko(){ var id=document.getElementById("setTokoId").value; if(!id){ alert("Pilih toko"); return; } var p={nama:document.getElementById("setNama").value,logo:document.getElementById("setLogo").value,alamat:document.getElementById("setAlamat").value,warna_tema:document.getElementById("setWarna").value,header_struk:document.getElementById("setHeader").value,footer_struk:document.getElementById("setFooter").value}; var r=await supabase.from("tokos").update(p).eq("id",id); if(r.error){ document.getElementById("msgSet").innerText="Gagal: "+r.error.message; } else { document.getElementById("msgSet").innerText="Tersimpan di Supabase!"; loadToko(); } }
+async function cekToko(){ var slug=new URLSearchParams(location.search).get("toko"); if(!slug) return; var r=await supabase.from("tokos").select("*").eq("slug",slug).single(); if(r.error||!r.data){ document.getElementById("errBox").innerText="Toko ga ketemu: "+(r.error?r.error.message:"no data")+" | slug="+slug; return; } if(!r.data.aktif){ document.getElementById("errBox").innerText="Toko nonaktif"; return; } document.getElementById("boxLogin").classList.add("hidden"); document.getElementById("boxToko").classList.remove("hidden"); document.getElementById("tokoNama").innerText=r.data.nama; document.getElementById("tokoNama").style.color=r.data.warna_tema||"#C9A227"; document.getElementById("tokoAlamat").innerText=r.data.alamat||""; document.getElementById("tokoHeader").innerText=r.data.header_struk||""; document.getElementById("tokoFooter").innerText=r.data.footer_struk||""; document.getElementById("tokoLogo").innerText=r.data.logo||"🍽️"; }
 cekToko();
-supabase.auth.getSession().then(({data})=>{ if(data.session && !new URLSearchParams(location.search).get("toko")) showAdmin(); });
-</script>
-</body>
-</html>
+supabase.auth.getSession().then(function(x){ if(x.data.session && !new URLSearchParams(location.search).get("toko")) showAdmin(); });
+</script></body></html>
