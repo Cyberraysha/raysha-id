@@ -74,6 +74,16 @@ hr{border:none;border-top:1px solid #333;margin:20px 0;}
 <textarea id="setAlamat" placeholder="Alamat Toko" rows="2"></textarea>
 <button onclick="simpanSetting()">💾 SIMPAN SETTING</button>
 <p id="hasilSetting" style="font-size:13px;color:#ffe97a;"></p>
+<hr>
+<h3 style="color:#d4af37;">🎨 SETTING TOKO - 2.2 (OWNER DOANG)</h3>
+<p style="font-size:12px;color:#aaa;text-align:left;">Warna + Header/Footer Struk. Ke-save ke Supabase tabel toko.</p>
+<label style="display:block;text-align:left;font-size:12px;color:#aaa;">Warna Utama</label>
+<input id="setWarna" type="color" value="#d4af37">
+<div style="margin-bottom:12px;"><button type="button" class="miniBtn" onclick="setWarna('#d4af37')">EMAS</button><button type="button" class="miniBtn" onclick="setWarna('#22C55E')">HIJAU</button><button type="button" class="miniBtn" onclick="setWarna('#0066CC')">BIRU</button><button type="button" class="miniBtn" onclick="setWarna('#DC2626')">MERAH</button></div>
+<input id="setHeader" placeholder="Header Struk, contoh: Selamat Datang">
+<input id="setFooter" placeholder="Footer Struk, contoh: Terima kasih sudah mampir!">
+<button onclick="simpanSetting22()">💾 SIMPAN 2.2 KE SUPABASE</button>
+<p id="hasilSetting22" style="font-size:13px;color:#ffe97a;"></p>
 </div>
 </div>
 <script>
@@ -81,7 +91,7 @@ const URL = "https://ytebyxdwmzqogdvgzvfo.supabase.co";
 const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0ZWJ5eGR3bXpxb2dkdmd6dmZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzM2MTksImV4cCI6MjExMzQwOTYxOX0.7Gx4oGUsf99X15OhWqxvJfHBD2wly_cqgyfTCsIUFRg";
 const params = new URLSearchParams(window.location.search);
 const slugToko = params.get("toko");
-let mejaTerpilih = null, tokoIdNow = null, keranjang = [], namaMejaTerpilih = "", tipeUsaha = "resto", orderAktifId = null, totalAktif = 0, orderPerMeja = {}, namaTokoNow = "", alamatTokoNow = "", logoTokoNow = "", listMejaAll = [], menuAllCache = [], settingTokoId = null;
+let mejaTerpilih = null, tokoIdNow = null, keranjang = [], namaMejaTerpilih = "", tipeUsaha = "resto", orderAktifId = null, totalAktif = 0, orderPerMeja = {}, namaTokoNow = "", alamatTokoNow = "", logoTokoNow = "", listMejaAll = [], menuAllCache = [], settingTokoId = null, warnaTokoNow = "#d4af37", headerTokoNow = "", footerTokoNow = "";
 if(slugToko){ cekToko(); }
 async function api(path, opt={}){ const r = await fetch(URL + path, { ...opt, headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json", ...(opt.headers||{}) } }); try{ return await r.json(); }catch(e){ return []; } }
 async function hitungUlangTotal(orderId){
@@ -121,7 +131,7 @@ async function tampilkanStruk(orderId, total, metode, mejaNama){
   const tgl = new Date().toLocaleString('id-ID');
   let isi = "";
   for(const mid in gabung){ const m = menuAll.find(x=>x.id===mid); const g = gabung[mid]; isi += `<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>${m ? m.nama_menu : 'Menu'} x ${g.jumlah}</span><span>${g.subtotal.toLocaleString('id-ID')}</span></div>`; }
-  document.getElementById("strukBox").innerHTML = `<div class="strukBox"><div style="text-align:center;">${logoTokoNow ? `<img src="${logoTokoNow}" style="max-width:80px;max-height:80px;border-radius:8px;"><br>` : ''}<b style="font-size:18px;">${namaTokoNow.toUpperCase()}</b><br><small>${alamatTokoNow || ''}</small><br><small>Powered by RAYSHA ID</small><br><small>${tgl} • ${mejaNama} • ${metode}</small></div><hr style="border-top:1px dashed #000;">${isi}<hr style="border-top:1px dashed #000;"><div style="display:flex;justify-content:space-between;"><b>TOTAL</b><b>Rp ${total.toLocaleString('id-ID')}</b></div><div style="text-align:center;margin-top:10px;"><small>Terima kasih sudah mampir! 🙏</small></div><button onclick="window.print()" style="margin-top:10px;background:#000;color:white;box-shadow:none;">🖨️ PRINT / SAVE PDF</button><button onclick="document.getElementById('strukBox').innerHTML=''" style="margin-top:8px;background:#eee;color:#000;box-shadow:none;">TUTUP STRUK</button></div>`;
+  document.getElementById("strukBox").innerHTML = `<div class="strukBox"><div style="text-align:center;">${logoTokoNow ? `<img src="${logoTokoNow}" style="max-width:80px;max-height:80px;border-radius:8px;"><br>` : ''}<b style="font-size:18px;">${namaTokoNow.toUpperCase()}</b><br><small>${headerTokoNow || ''}</small><br><small>${alamatTokoNow || ''}</small><br><small>Powered by RAYSHA ID</small><br><small>${tgl} • ${mejaNama} • ${metode}</small></div><hr style="border-top:1px dashed #000;">${isi}<hr style="border-top:1px dashed #000;"><div style="display:flex;justify-content:space-between;"><b>TOTAL</b><b>Rp ${total.toLocaleString('id-ID')}</b></div><div style="text-align:center;margin-top:10px;"><small>${footerTokoNow || 'Terima kasih sudah mampir! 🙏'}</small></div><button onclick="window.print()" style="margin-top:10px;background:#000;color:white;box-shadow:none;">🖨️ PRINT / SAVE PDF</button><button onclick="document.getElementById('strukBox').innerHTML=''" style="margin-top:8px;background:#eee;color:#000;box-shadow:none;">TUTUP STRUK</button></div>`;
   window.scrollTo(0,0);
 }
 async function kembalikanStok(menuId, qty){
@@ -171,8 +181,9 @@ async function cekToko(){
   document.getElementById("cekLisensi").style.display="block";
   const data = await api("/rest/v1/toko?slug=eq." + slugToko);
   if(!data.length){ document.getElementById("judulToko").innerText="Toko tidak ditemukan"; return; }
-  const t = data[0]; tokoIdNow = t.id; tipeUsaha = t.tipe_usaha || "resto"; namaTokoNow = t.nama_toko; alamatTokoNow = t.alamat || ""; logoTokoNow = t.logo_url || "";
+  const t = data[0]; tokoIdNow = t.id; tipeUsaha = t.tipe_usaha || "resto"; namaTokoNow = t.nama_toko; alamatTokoNow = t.alamat || ""; logoTokoNow = t.logo_url || ""; warnaTokoNow = t.warna_utama || "#d4af37"; headerTokoNow = t.header_struk || ""; footerTokoNow = t.footer_struk || "";
   document.getElementById("judulToko").innerText = t.nama_toko + (tipeUsaha==="cafe" ? " ☕ CAFE" : " 🍽️ RESTO");
+  document.getElementById("judulToko").style.color = warnaTokoNow;
   document.getElementById("alamatTokoTampil").innerText = alamatTokoNow;
   document.getElementById("logoTokoBox").innerHTML = logoTokoNow ? `<img src="${logoTokoNow}" style="max-width:90px;max-height:90px;border-radius:12px;border:1px solid #d4af37;">` : "";
   if(t.lisensi_aktif===false){ document.getElementById("pesanLisensi").innerText="⛔ LISENSI NONAKTIF. Hubungi RAYSHA ID."; return; }
@@ -299,9 +310,9 @@ async function loadToko(){
 }
 async function loadSettingToko(){
   settingTokoId = document.getElementById("pilihTokoSetting").value;
-  if(!settingTokoId){ document.getElementById("setNama").value=""; document.getElementById("setLogo").value=""; document.getElementById("setAlamat").value=""; return; }
+  if(!settingTokoId){ document.getElementById("setNama").value=""; document.getElementById("setLogo").value=""; document.getElementById("setAlamat").value=""; document.getElementById("setWarna").value="#d4af37"; document.getElementById("setHeader").value=""; document.getElementById("setFooter").value=""; return; }
   const data = await api("/rest/v1/toko?id=eq." + settingTokoId);
-  if(data[0]){ document.getElementById("setNama").value = data[0].nama_toko || ""; document.getElementById("setLogo").value = data[0].logo_url || ""; document.getElementById("setAlamat").value = data[0].alamat || ""; }
+  if(data[0]){ document.getElementById("setNama").value = data[0].nama_toko || ""; document.getElementById("setLogo").value = data[0].logo_url || ""; document.getElementById("setAlamat").value = data[0].alamat || ""; document.getElementById("setWarna").value = data[0].warna_utama || "#d4af37"; document.getElementById("setHeader").value = data[0].header_struk || ""; document.getElementById("setFooter").value = data[0].footer_struk || ""; }
 }
 async function simpanSetting(){
   if(!settingTokoId){ alert("Pilih toko dulu!"); return; }
@@ -312,6 +323,14 @@ async function simpanSetting(){
   await api("/rest/v1/toko?id=eq." + settingTokoId, { method: "PATCH", body: JSON.stringify({ nama_toko: nama, logo_url: logo, alamat: alamat }) });
   document.getElementById("hasilSetting").innerText = "✅ Setting tersimpan!";
   loadToko();
+}
+function setWarna(w){ document.getElementById("setWarna").value = w; }
+async function simpanSetting22(){
+  if(!settingTokoId){ alert("Pilih toko dulu di 2.1!"); return; }
+  const p = { warna_utama: document.getElementById("setWarna").value, header_struk: document.getElementById("setHeader").value.trim(), footer_struk: document.getElementById("setFooter").value.trim() };
+  const r = await api("/rest/v1/toko?id=eq." + settingTokoId, { method: "PATCH", body: JSON.stringify(p) });
+  if(r && r.error){ document.getElementById("hasilSetting22").innerText = "Gagal: " + r.error.message; }
+  else { document.getElementById("hasilSetting22").innerText = "✅ 2.2 TERSIMPAN DI SUPABASE!"; loadToko(); }
 }
 async function toggleLisensi(id, nilaiBaru){ await api("/rest/v1/toko?id=eq." + id, { method: "PATCH", body: JSON.stringify({ lisensi_aktif: nilaiBaru }) }); loadToko(); }
 </script>
