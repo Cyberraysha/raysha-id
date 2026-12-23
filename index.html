@@ -42,13 +42,14 @@ hr{border:none;border-top:1px solid #333;margin:20px 0;}
 .btnPindah{background:linear-gradient(180deg,#7ab8ff,#0066cc,#003d7a) !important;color:white;box-shadow:0 4px 0 #002244 !important;margin-top:8px;}
 .btnBatal{background:linear-gradient(180deg,#ff7a7a,#c00,#800) !important;color:white;box-shadow:0 4px 0 #500 !important;margin-top:8px;}
 .btnSplit{background:linear-gradient(180deg,#ffe97a,#d4af37,#a67c00) !important;color:black;}
+.qrBox{background:white;color:black;border-radius:12px;padding:16px;margin-top:12px;text-align:center;}
 </style>
 </head>
 <body>
 <div class="card">
 <h1 class="logo">RAYSHA</h1>
 <div class="sub">✦ RAYSHA ID ✦</div>
-<div id="cekLisensi" style="display:none;"><div id="logoTokoBox"></div><h2 id="judulToko"></h2><p id="alamatTokoTampil" style="font-size:12px;color:#aaa;margin-top:-8px;"></p><p id="pesanLisensi"></p><div id="strukBox"></div><div id="laporanBox"></div><div id="listMejaToko"></div><div id="billAktifBox"></div><div id="listMenuToko"></div><div id="keranjangBox"></div></div>
+<div id="cekLisensi" style="display:none;"><div id="logoTokoBox"></div><h2 id="judulToko"></h2><p id="alamatTokoTampil" style="font-size:12px;color:#aaa;margin-top:-8px;"></p><p id="pesanLisensi"></p><div id="qrBox"></div><div id="strukBox"></div><div id="laporanBox"></div><div id="listMejaToko"></div><div id="billAktifBox"></div><div id="listMenuToko"></div><div id="keranjangBox"></div></div>
 <div id="loginBox">
 <p class="tagline">Sistem Manajemen<br><b style="color:white;">Cafe • Resto • UMKM</b><br>Kasir, Stok, Laporan & Karyawan<br>dalam 1 Sistem</p>
 <p class="fitur">✦ KASIR • STOK • LAPORAN • KARYAWAN ✦</p>
@@ -102,6 +103,8 @@ const URL = "https://ytebyxdwmzqogdvgzvfo.supabase.co";
 const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0ZWJ5eGR3bXpxb2dkdmd6dmZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzM2MTksImV4cCI6MjExMzQwOTYxOX0.7Gx4oGUsf99X15OhWqxvJfHBD2wly_cqgyfTCsIUFRg";
 const params = new URLSearchParams(window.location.search);
 const slugToko = params.get("toko");
+const mejaQR = params.get("meja");
+const isQRMode = !!mejaQR;
 let mejaTerpilih = null, tokoIdNow = null, keranjang = [], namaMejaTerpilih = "", tipeUsaha = "resto", orderAktifId = null, totalAktif = 0, orderPerMeja = {}, namaTokoNow = "", alamatTokoNow = "", logoTokoNow = "", listMejaAll = [], menuAllCache = [], settingTokoId = null, warnaTokoNow = "#d4af37", headerTokoNow = "", footerTokoNow = "", diskonAktif = 0;
 if(slugToko){ cekToko(); }
 async function api(path, opt={}){ const r = await fetch(URL + path, { ...opt, headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json", ...(opt.headers||{}) } }); try{ return await r.json(); }catch(e){ return []; } }
@@ -173,6 +176,7 @@ function kurangKeranjang(id){
   renderKeranjang();
 }
 async function loadLaporan(){
+  if(isQRMode){ document.getElementById("laporanBox").innerHTML = ""; return; }
   const selesai = await api("/rest/v1/orders?toko_id=eq." + tokoIdNow + "&status=eq.Selesai&order=tanggal.desc&limit=100");
   const hariIni = new Date().toISOString().slice(0,10);
   let omzetHariIni = 0, trxHariIni = 0, omzetTotal = 0;
@@ -188,6 +192,13 @@ async function loadLaporan(){
   }
   document.getElementById("laporanBox").innerHTML = `<div class="laporanBox"><b>📊 LAPORAN HARI INI (${hariIni})</b><br><br><div class="cartItem"><span>Omzet Hari Ini</span><b style="color:#4da6ff;">Rp ${omzetHariIni.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Transaksi Hari Ini</span><b>${trxHariIni}x</b></div><div class="cartItem"><span>Total Semua Omzet</span><b>Rp ${omzetTotal.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Paling Laku</span><b>${best}</b></div></div>`;
 }
+function tampilkanQR(){
+  if(!mejaTerpilih){ alert("Pilih Meja dulu!"); return; }
+  const linkQR = window.location.origin + window.location.pathname + "?toko=" + slugToko + "&meja=" + encodeURIComponent(namaMejaTerpilih);
+  const qrImg = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(linkQR);
+  document.getElementById("qrBox").innerHTML = `<div class="qrBox"><b>📱 QR ORDER - ${namaMejaTerpilih}</b><br><small>Tempel di meja, customer scan buat pesan sendiri</small><br><img src="${qrImg}" style="width:220px;height:220px;margin:10px 0;"><br><small style="word-break:break-all;">${linkQR}</small><br><button onclick="document.getElementById('qrBox').innerHTML=''" style="margin-top:10px;background:#eee;color:#000;box-shadow:none;">TUTUP QR</button><button onclick="window.print()" style="margin-top:8px;background:#000;color:white;box-shadow:none;">🖨️ PRINT QR</button></div>`;
+  window.scrollTo(0,0);
+}
 async function cekToko(){
   document.getElementById("loginBox").style.display="none";
   document.getElementById("cekLisensi").style.display="block";
@@ -199,20 +210,30 @@ async function cekToko(){
   document.getElementById("alamatTokoTampil").innerText = alamatTokoNow;
   document.getElementById("logoTokoBox").innerHTML = logoTokoNow ? `<img src="${logoTokoNow}" style="max-width:90px;max-height:90px;border-radius:12px;border:1px solid #d4af37;">` : "";
   if(t.lisensi_aktif===false){ document.getElementById("pesanLisensi").innerText="⛔ LISENSI NONAKTIF. Hubungi RAYSHA ID."; return; }
-  document.getElementById("pesanLisensi").innerText = tipeUsaha==="resto" ? "✅ RESTO: Klik Meja Terisi buat liat Bill-nya" : "✅ CAFE: Pilih Meja > BAYAR LANGSUNG";
+  document.getElementById("pesanLisensi").innerText = isQRMode ? "📱 MODE CUSTOMER - " + mejaQR + " - Pilih menu, pesan, tunggu di meja" : (tipeUsaha==="resto" ? "✅ RESTO: Klik Meja Terisi buat liat Bill-nya" : "✅ CAFE: Pilih Meja > BAYAR LANGSUNG");
   loadLaporan();
   const meja = await api("/rest/v1/meja?toko_id=eq." + t.id + "&order=nomor_meja.asc");
   listMejaAll = meja;
   const ordersAktif = await api("/rest/v1/orders?toko_id=eq." + t.id + "&status=eq.Baru&order=tanggal.asc");
   orderPerMeja = {}; ordersAktif.forEach(o=>{ orderPerMeja[o.meja_id] = o; });
-  let htmlJ = "<p style='color:#d4af37;margin:10px 0 4px;'>🪑 PILIH MEJA - Merah = Ada Bill</p>";
-  meja.forEach(j=>{ const o = orderPerMeja[j.id]; const cls = j.status==='Terisi' ? 'mejaChip terisi' : 'mejaChip'; htmlJ += `<span class="${cls}" onclick="pilihMeja('${j.id}', '${j.nomor_meja}', this)">${j.nomor_meja} • ${j.status}${o ? ' • Rp ' + Number(o.total).toLocaleString('id-ID') : ''}</span>`; });
+  let htmlJ = "";
+  if(!isQRMode){
+    htmlJ += "<p style='color:#d4af37;margin:10px 0 4px;'>🪑 PILIH MEJA - Merah = Ada Bill</p>";
+    meja.forEach(j=>{ const o = orderPerMeja[j.id]; const cls = j.status==='Terisi' ? 'mejaChip terisi' : 'mejaChip'; htmlJ += `<span class="${cls}" onclick="pilihMeja('${j.id}', '${j.nomor_meja}', this)">${j.nomor_meja} • ${j.status}${o ? ' • Rp ' + Number(o.total).toLocaleString('id-ID') : ''}</span>`; });
+    htmlJ += `<button onclick="tampilkanQR()" style="margin-top:10px;background:#111;color:#ffe97a;border:1px solid #d4af37;box-shadow:none;">📱 QR MEJA YANG DIPILIH</button>`;
+  } else {
+    htmlJ += `<p style="color:#ffe97a;margin:10px 0 4px;">🪑 MEJA KAMU: <b>${mejaQR}</b></p>`;
+  }
   document.getElementById("listMejaToko").innerHTML = htmlJ;
   const menu = await api("/rest/v1/menu?toko_id=eq." + t.id + "&order=nama_menu.asc");
   menuAllCache = menu;
   let html = "<p style='color:#d4af37;margin:14px 0 4px;'>🍽️ MENU - TAP BUAT TAMBAH</p>";
   menu.forEach(m=>{ const habis = Number(m.stok) <= 0; html += `<div class="menuItem ${habis?'habis':''}" onclick="${habis ? `alert('⛔ ${m.nama_menu} HABIS!')` : `tambahKeranjang('${m.id}','${m.nama_menu}',${m.harga_jual})`}"><div><b>${m.nama_menu}</b><br><small>${m.kategori} • Stok: ${m.stok} ${habis?'• ⛔ HABIS':''}</small></div><div class="harga">Rp ${Number(m.harga_jual).toLocaleString('id-ID')}</div></div>`; });
   document.getElementById("listMenuToko").innerHTML = html;
+  if(isQRMode){
+    const mejaTarget = meja.find(m=>m.nomor_meja===mejaQR);
+    if(mejaTarget){ mejaTerpilih = mejaTarget.id; namaMejaTerpilih = mejaTarget.nomor_meja; const o = orderPerMeja[mejaTarget.id]; orderAktifId = o ? o.id : null; totalAktif = o ? Number(o.total) : 0; }
+  }
   renderKeranjang(); renderBill();
 }
 async function pilihMeja(id, nomor, el){
@@ -223,6 +244,7 @@ async function pilihMeja(id, nomor, el){
   renderKeranjang(); renderBill();
 }
 async function renderBill(){
+  if(isQRMode){ document.getElementById("billAktifBox").innerHTML = ""; return; }
   if(!mejaTerpilih){ document.getElementById("billAktifBox").innerHTML = ""; return; }
   const o = orderPerMeja[mejaTerpilih];
   if(!o){ document.getElementById("billAktifBox").innerHTML = `<div class="billBox"><small>${namaMejaTerpilih} belum ada bill. Silahkan PESAN.</small></div>`; return; }
@@ -287,11 +309,12 @@ function tambahKeranjang(id, nama, harga){
   const ada = keranjang.find(k=>k.id===id); if(ada){ if(m && ada.jumlah >= Number(m.stok)){ alert("⛔ Stok " + nama + " tinggal " + m.stok); return; } ada.jumlah++; } else { keranjang.push({id, nama, harga, jumlah:1}); } renderKeranjang();
 }
 function renderKeranjang(){
-  let total = 0; let html = "<div class='cartBox'><b>🛒 TAMBAH PESANAN BARU</b><br><br>";
+  let total = 0; let html = "<div class='cartBox'><b>🛒 " + (isQRMode ? "PESANAN KAMU - " + namaMejaTerpilih : "TAMBAH PESANAN BARU") + "</b><br><br>";
   if(keranjang.length==0){ html += "<small>Belum ada menu baru.</small>"; }
   keranjang.forEach(k=>{ const sub = k.harga*k.jumlah; total+=sub; html += `<div class="cartItem"><span>${k.nama} x ${k.jumlah}</span><span>Rp ${sub.toLocaleString('id-ID')} <button class="miniBtn miniDel" onclick="kurangKeranjang('${k.id}')">-</button></span></div>`; });
   html += `<hr><div class="cartItem"><b>TOTAL BARU</b><b>Rp ${total.toLocaleString('id-ID')}</b></div>`;
-  if(tipeUsaha==="resto"){ html += `<button class="btnPesan" onclick="pesan(${total})">${orderAktifId ? '➕ TAMBAH KE BILL ' + namaMejaTerpilih : '📝 PESAN - Meja Jadi Terisi'}</button>`; }
+  if(isQRMode){ html += `<button class="btnPesan" onclick="pesan(${total})">📱 KIRIM PESANAN KE KASIR - ${namaMejaTerpilih}</button>`; }
+  else if(tipeUsaha==="resto"){ html += `<button class="btnPesan" onclick="pesan(${total})">${orderAktifId ? '➕ TAMBAH KE BILL ' + namaMejaTerpilih : '📝 PESAN - Meja Jadi Terisi'}</button>`; }
   else { html += `<button onclick="bayarCafe(${total})">💰 BAYAR LANGSUNG - Rp ${total.toLocaleString('id-ID')}</button>`; }
   html += `</div>`;
   document.getElementById("keranjangBox").innerHTML = html;
