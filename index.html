@@ -156,6 +156,20 @@ hr{border:none;border-top:1px solid #333;margin:20px 0;}
 <p id="hasilKaryawan" style="font-size:13px;color:#ffe97a;"></p>
 <div id="listKaryawan" style="text-align:left;"></div>
 <div id="listAbsensiHariIni" style="text-align:left;"></div>
+<hr>
+<h3 style="color:#d4af37;">🗓️ JADWAL SHIFT - 6.2 (OWNER DOANG)</h3>
+<p style="font-size:12px;color:#aaa;text-align:left;">Pilih toko di 2.1 dulu. Atur siapa shift apa tanggal berapa.</p>
+<select id="shiftKaryawan"><option value="">-- Pilih Karyawan --</option></select>
+<label style="display:block;text-align:left;font-size:12px;color:#aaa;">Tanggal Shift</label>
+<input id="shiftTanggal" type="date">
+<select id="shiftJenis" onchange="isiJamShift()"><option value="Pagi">🌅 Shift Pagi</option><option value="Siang">☀️ Shift Siang</option><option value="Malam">🌙 Shift Malam</option><option value="Libur">🏖️ Libur</option></select>
+<label style="display:block;text-align:left;font-size:12px;color:#aaa;">Jam Mulai</label>
+<input id="shiftJamMulai" type="time" value="08:00">
+<label style="display:block;text-align:left;font-size:12px;color:#aaa;">Jam Selesai</label>
+<input id="shiftJamSelesai" type="time" value="16:00">
+<button onclick="tambahShift()">🗓️ SIMPAN JADWAL SHIFT</button>
+<p id="hasilShift" style="font-size:13px;color:#ffe97a;"></p>
+<div id="listShift" style="text-align:left;"></div>
 </div>
 </div>
 <script>
@@ -486,7 +500,7 @@ async function loadToko(){
 }
 async function loadSettingToko(){
   settingTokoId = document.getElementById("pilihTokoSetting").value;
-  if(!settingTokoId){ document.getElementById("setNama").value=""; document.getElementById("setLogo").value=""; document.getElementById("setAlamat").value=""; document.getElementById("setWarna").value="#d4af37"; document.getElementById("setHeader").value=""; document.getElementById("setFooter").value=""; document.getElementById("setQris").value=""; document.getElementById("setBankNama").value=""; document.getElementById("setBankNomor").value=""; document.getElementById("setBankPemilik").value=""; document.getElementById("previewQris54").innerHTML=""; document.getElementById("listMenu23").innerHTML=""; document.getElementById("listSupplier").innerHTML=""; document.getElementById("riwayatBeli").innerHTML=""; document.getElementById("riwayatBiaya").innerHTML=""; document.getElementById("listHP").innerHTML=""; document.getElementById("listKaryawan").innerHTML=""; document.getElementById("listAbsensiHariIni").innerHTML=""; return; }
+  if(!settingTokoId){ document.getElementById("setNama").value=""; document.getElementById("setLogo").value=""; document.getElementById("setAlamat").value=""; document.getElementById("setWarna").value="#d4af37"; document.getElementById("setHeader").value=""; document.getElementById("setFooter").value=""; document.getElementById("setQris").value=""; document.getElementById("setBankNama").value=""; document.getElementById("setBankNomor").value=""; document.getElementById("setBankPemilik").value=""; document.getElementById("previewQris54").innerHTML=""; document.getElementById("listMenu23").innerHTML=""; document.getElementById("listSupplier").innerHTML=""; document.getElementById("riwayatBeli").innerHTML=""; document.getElementById("riwayatBiaya").innerHTML=""; document.getElementById("listHP").innerHTML=""; document.getElementById("listKaryawan").innerHTML=""; document.getElementById("listAbsensiHariIni").innerHTML=""; document.getElementById("listShift").innerHTML=""; return; }
   const data = await api("/rest/v1/toko?id=eq." + settingTokoId);
   if(data[0]){ document.getElementById("setNama").value = data[0].nama_toko || ""; document.getElementById("setLogo").value = data[0].logo_url || ""; document.getElementById("setAlamat").value = data[0].alamat || ""; document.getElementById("setWarna").value = data[0].warna_utama || "#d4af37"; document.getElementById("setHeader").value = data[0].header_struk || ""; document.getElementById("setFooter").value = data[0].footer_struk || ""; document.getElementById("setQris").value = data[0].qris_url || ""; document.getElementById("setBankNama").value = data[0].bank_nama || ""; document.getElementById("setBankNomor").value = data[0].bank_nomor || ""; document.getElementById("setBankPemilik").value = data[0].bank_pemilik || ""; document.getElementById("previewQris54").innerHTML = data[0].qris_url ? `<img src="${data[0].qris_url}" style="max-width:200px;border-radius:12px;">` : ""; }
   loadMenu23(); loadSupplier43(); loadBiaya51(); loadHP52(); loadKaryawan61();
@@ -675,6 +689,11 @@ async function loadKaryawan61(){
   if(!Array.isArray(abs) || !abs.length) htmlA += "<small style='color:#aaa;'>Belum ada yang absen hari ini.</small>";
   else abs.forEach(a=>{ const k = kar.find(x=>x.id===a.karyawan_id); htmlA += `<div class="tokoItem"><b>${k?k.nama:'Karyawan'}</b><br><small>Masuk: ${a.jam_masuk ? new Date(a.jam_masuk).toLocaleTimeString('id-ID') : '-'} • Pulang: ${a.jam_pulang ? new Date(a.jam_pulang).toLocaleTimeString('id-ID') : 'belum'}</small></div>`; });
   document.getElementById("listAbsensiHariIni").innerHTML = htmlA;
+  const selShift = document.getElementById("shiftKaryawan");
+  if(selShift){ let opt = `<option value="">-- Pilih Karyawan --</option>`; if(Array.isArray(kar)) kar.forEach(k=>{ opt += `<option value="${k.id}">${k.nama} - ${k.jabatan||''}</option>`; }); selShift.innerHTML = opt; }
+  const tglShift = document.getElementById("shiftTanggal");
+  if(tglShift && !tglShift.value) tglShift.value = hariIni;
+  loadShift62(kar);
 }
 async function tambahKaryawan(){
   if(!settingTokoId){ alert("Pilih toko dulu di 2.1!"); return; }
@@ -707,6 +726,49 @@ async function hapusKaryawan(id, nama){
   if(!confirm("Hapus karyawan " + nama + "?")) return;
   await api("/rest/v1/karyawan?id=eq." + id, { method: "DELETE" });
   document.getElementById("hasilKaryawan").innerText = "✅ " + nama + " dihapus!";
+  loadKaryawan61();
+}
+function isiJamShift(){
+  const jenis = document.getElementById("shiftJenis").value;
+  const mulai = document.getElementById("shiftJamMulai");
+  const selesai = document.getElementById("shiftJamSelesai");
+  if(jenis==='Pagi'){ mulai.value="08:00"; selesai.value="16:00"; }
+  else if(jenis==='Siang'){ mulai.value="12:00"; selesai.value="20:00"; }
+  else if(jenis==='Malam'){ mulai.value="16:00"; selesai.value="23:00"; }
+  else { mulai.value=""; selesai.value=""; }
+}
+async function loadShift62(karCache){
+  if(!settingTokoId) return;
+  const kar = karCache || await api("/rest/v1/karyawan?toko_id=eq." + settingTokoId + "&order=nama.asc");
+  const hariIni = new Date().toISOString().slice(0,10);
+  const jadwal = await api("/rest/v1/jadwal_shift?toko_id=eq." + settingTokoId + "&tanggal=gte." + hariIni + "&order=tanggal.asc&limit=30");
+  let html = `<p style="color:#d4af37;margin:10px 0 4px;">🗓️ JADWAL KE DEPAN</p>`;
+  if(!Array.isArray(jadwal) || !jadwal.length) html += "<small style='color:#aaa;'>Belum ada jadwal shift.</small>";
+  else jadwal.forEach(j=>{
+    const k = Array.isArray(kar) ? kar.find(x=>x.id===j.karyawan_id) : null;
+    const icon = j.shift==='Pagi' ? '🌅' : j.shift==='Siang' ? '☀️' : j.shift==='Malam' ? '🌙' : '🏖️';
+    html += `<div class="tokoItem"><b>${icon} ${k?k.nama:'Karyawan'} - Shift ${j.shift}</b><br><small>${j.tanggal}${j.jam_mulai ? ' • ' + j.jam_mulai + ' - ' + j.jam_selesai : ''}</small><br><button class="miniBtn miniDel" onclick="hapusShift('${j.id}')">HAPUS</button></div>`;
+  });
+  document.getElementById("listShift").innerHTML = html;
+}
+async function tambahShift(){
+  if(!settingTokoId){ alert("Pilih toko dulu di 2.1!"); return; }
+  const karyawanId = document.getElementById("shiftKaryawan").value;
+  const tanggal = document.getElementById("shiftTanggal").value;
+  const shift = document.getElementById("shiftJenis").value;
+  const jamMulai = document.getElementById("shiftJamMulai").value;
+  const jamSelesai = document.getElementById("shiftJamSelesai").value;
+  if(!karyawanId || !tanggal){ alert("Pilih Karyawan + Tanggal!"); return; }
+  const sudah = await api("/rest/v1/jadwal_shift?toko_id=eq." + settingTokoId + "&karyawan_id=eq." + karyawanId + "&tanggal=eq." + tanggal);
+  if(Array.isArray(sudah) && sudah.length){ alert("⚠️ Karyawan ini udah ada jadwal tanggal " + tanggal + " Shift " + sudah[0].shift + ". Hapus dulu kalau mau ganti."); return; }
+  const r = await api("/rest/v1/jadwal_shift", { method: "POST", body: JSON.stringify({ toko_id: settingTokoId, karyawan_id: karyawanId, tanggal: tanggal, shift: shift, jam_mulai: jamMulai, jam_selesai: jamSelesai }) });
+  if(r && r.error){ document.getElementById("hasilShift").innerText = "Gagal: " + r.error.message; }
+  else { document.getElementById("hasilShift").innerText = "✅ Jadwal Shift " + shift + " tanggal " + tanggal + " TERSIMPAN!"; loadKaryawan61(); }
+}
+async function hapusShift(id){
+  if(!confirm("Hapus jadwal shift ini?")) return;
+  await api("/rest/v1/jadwal_shift?id=eq." + id, { method: "DELETE" });
+  document.getElementById("hasilShift").innerText = "✅ Jadwal dihapus!";
   loadKaryawan61();
 }
 async function toggleLisensi(id, nilaiBaru){ await api("/rest/v1/toko?id=eq." + id, { method: "PATCH", body: JSON.stringify({ lisensi_aktif: nilaiBaru }) }); loadToko(); }
