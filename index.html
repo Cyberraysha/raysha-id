@@ -197,18 +197,28 @@ async function loadLaporan(){
   if(isQRMode){ document.getElementById("laporanBox").innerHTML = ""; document.getElementById("laporanBox").style.display="none"; return; }
   const selesai = await api("/rest/v1/orders?toko_id=eq." + tokoIdNow + "&status=eq.Selesai&order=tanggal.desc&limit=100");
   const hariIni = new Date().toISOString().slice(0,10);
-  let omzetHariIni = 0, trxHariIni = 0, omzetTotal = 0;
+  let omzetHariIni = 0, trxHariIni = 0, omzetTotal = 0, modalHariIni = 0, modalTotal = 0;
   selesai.forEach(o=>{ omzetTotal += Number(o.total); if(String(o.tanggal).slice(0,10)===hariIni){ omzetHariIni += Number(o.total); trxHariIni++; } });
   let best = "-";
   if(selesai.length){
-    const ids = selesai.slice(0,20).map(o=>o.id).join(",");
+    const ids = selesai.map(o=>o.id).join(",");
     const det = await api("/rest/v1/order_detail?order_id=in.(" + ids + ")");
     const menuAll = await api("/rest/v1/menu?toko_id=eq." + tokoIdNow);
-    const hitung = {}; det.forEach(d=>{ hitung[d.menu_id] = (hitung[d.menu_id]||0) + d.jumlah; });
+    const hitung = {};
+    det.forEach(d=>{
+      hitung[d.menu_id] = (hitung[d.menu_id]||0) + d.jumlah;
+      const m = menuAll.find(x=>x.id===d.menu_id);
+      const modal = m ? Number(m.harga_modal||0) * d.jumlah : 0;
+      modalTotal += modal;
+      const ord = selesai.find(o=>o.id===d.order_id);
+      if(ord && String(ord.tanggal).slice(0,10)===hariIni) modalHariIni += modal;
+    });
     let maxId = null, maxQty = 0; for(const k in hitung){ if(hitung[k]>maxQty){ maxQty=hitung[k]; maxId=k; } }
     if(maxId){ const m = menuAll.find(x=>x.id===maxId); if(m) best = m.nama_menu + " x " + maxQty; }
   }
-  document.getElementById("laporanBox").innerHTML = `<div class="laporanBox"><b>📊 LAPORAN HARI INI (${hariIni})</b><br><br><div class="cartItem"><span>Omzet Hari Ini</span><b style="color:#4da6ff;">Rp ${omzetHariIni.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Transaksi Hari Ini</span><b>${trxHariIni}x</b></div><div class="cartItem"><span>Total Semua Omzet</span><b>Rp ${omzetTotal.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Paling Laku</span><b>${best}</b></div></div>`;
+  const labaHariIni = omzetHariIni - modalHariIni;
+  const labaTotal = omzetTotal - modalTotal;
+  document.getElementById("laporanBox").innerHTML = `<div class="laporanBox"><b>📊 LAPORAN HARI INI (${hariIni}) - 5.1 LABA RUGI</b><br><br><div class="cartItem"><span>Omzet Hari Ini</span><b style="color:#4da6ff;">Rp ${omzetHariIni.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Modal Hari Ini</span><b style="color:#ff8888;">- Rp ${modalHariIni.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>💰 LABA KOTOR HARI INI</span><b style="color:#7aff8a;">Rp ${labaHariIni.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Transaksi Hari Ini</span><b>${trxHariIni}x</b></div><hr><div class="cartItem"><span>Total Semua Omzet</span><b>Rp ${omzetTotal.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Total Semua Modal</span><b>- Rp ${modalTotal.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>💰 TOTAL LABA KOTOR</span><b style="color:#7aff8a;">Rp ${labaTotal.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Paling Laku</span><b>${best}</b></div><small style="color:#aaa;">Modal = harga_modal menu x qty kejual. Menu modal 0 = laba kehitung full, isi modalnya di 2.3 / beli supplier.</small></div>`;
 }
 function tampilkanQR(){
   if(!mejaTerpilih){ alert("Pilih Meja dulu!"); return; }
@@ -440,7 +450,7 @@ async function loadMenu23(){
   let html = "";
   if(!menu.length) html = "<small style='color:#aaa;'>Belum ada menu.</small>";
   menu.forEach(m=>{
-    html += `<div class="tokoItem"><b>${m.nama_menu}</b><br><small>${m.kategori||''} • Rp ${Number(m.harga_jual).toLocaleString('id-ID')} • Stok: ${m.stok}</small><br><button class="miniBtn" onclick="editMenu23('${m.id}','${m.nama_menu}',${m.harga_jual},${m.stok})">EDIT HARGA / STOK</button><button class="miniBtn miniDel" onclick="hapusMenu23('${m.id}','${m.nama_menu}')">HAPUS</button></div>`;
+    html += `<div class="tokoItem"><b>${m.nama_menu}</b><br><small>${m.kategori||''} • Jual Rp ${Number(m.harga_jual).toLocaleString('id-ID')} • Modal Rp ${Number(m.harga_modal||0).toLocaleString('id-ID')} • Laba Rp ${(Number(m.harga_jual)-Number(m.harga_modal||0)).toLocaleString('id-ID')} • Stok: ${m.stok}</small><br><button class="miniBtn" onclick="editMenu23('${m.id}','${m.nama_menu}',${m.harga_jual},${m.stok},${Number(m.harga_modal||0)})">EDIT HARGA / STOK / MODAL</button><button class="miniBtn miniDel" onclick="hapusMenu23('${m.id}','${m.nama_menu}')">HAPUS</button></div>`;
   });
   document.getElementById("listMenu23").innerHTML = html;
 }
@@ -455,12 +465,14 @@ async function tambahMenu23(){
   if(r && r.error){ document.getElementById("hasilMenu23").innerText = "Gagal: " + r.error.message; }
   else { document.getElementById("hasilMenu23").innerText = "✅ Menu " + nama + " TERSIMPAN DI SUPABASE!"; document.getElementById("menuNama").value=""; document.getElementById("menuHarga").value=""; document.getElementById("menuKategori").value=""; document.getElementById("menuStok").value=""; loadMenu23(); loadSupplier43(); }
 }
-async function editMenu23(id, nama, hargaLama, stokLama){
-  const hargaBaru = prompt("Harga baru untuk " + nama + ":", hargaLama);
+async function editMenu23(id, nama, hargaLama, stokLama, modalLama){
+  const hargaBaru = prompt("Harga jual baru untuk " + nama + ":", hargaLama);
   if(hargaBaru===null) return;
   const stokBaru = prompt("Stok baru untuk " + nama + ":", stokLama);
   if(stokBaru===null) return;
-  await api("/rest/v1/menu?id=eq." + id, { method: "PATCH", body: JSON.stringify({ harga_jual: Number(hargaBaru), stok: Number(stokBaru) }) });
+  const modalBaru = prompt("Harga modal per 1 untuk " + nama + ":", modalLama||0);
+  if(modalBaru===null) return;
+  await api("/rest/v1/menu?id=eq." + id, { method: "PATCH", body: JSON.stringify({ harga_jual: Number(hargaBaru), stok: Number(stokBaru), harga_modal: Number(modalBaru) }) });
   document.getElementById("hasilMenu23").innerText = "✅ " + nama + " di-update di Supabase!";
   loadMenu23(); loadSupplier43();
 }
@@ -508,8 +520,8 @@ async function beliStok(){
   if(!confirm("Beli " + menuNow[0].nama_menu + " x " + jumlah + " @ Rp " + harga.toLocaleString('id-ID') + " = Rp " + total.toLocaleString('id-ID') + " ? Stok " + menuNow[0].stok + " -> " + (Number(menuNow[0].stok)+jumlah))) return;
   const r = await api("/rest/v1/pembelian_stok", { method: "POST", body: JSON.stringify({ toko_id: settingTokoId, supplier_id: supplierId, menu_id: menuId, jumlah: jumlah, harga_beli: harga, total: total }) });
   if(r && r.error){ document.getElementById("hasilSupplier").innerText = "Gagal: " + r.error.message; return; }
-  await api("/rest/v1/menu?id=eq." + menuId, { method: "PATCH", body: JSON.stringify({ stok: Number(menuNow[0].stok) + jumlah }) });
-  document.getElementById("hasilSupplier").innerText = "✅ BELI BERHASIL! " + menuNow[0].nama_menu + " stok jadi " + (Number(menuNow[0].stok)+jumlah) + " • Total Rp " + total.toLocaleString('id-ID');
+  await api("/rest/v1/menu?id=eq." + menuId, { method: "PATCH", body: JSON.stringify({ stok: Number(menuNow[0].stok) + jumlah, harga_modal: harga }) });
+  document.getElementById("hasilSupplier").innerText = "✅ BELI BERHASIL! " + menuNow[0].nama_menu + " stok jadi " + (Number(menuNow[0].stok)+jumlah) + " • Modal Rp " + harga.toLocaleString('id-ID') + " • Total Rp " + total.toLocaleString('id-ID');
   document.getElementById("beliJumlah").value=""; document.getElementById("beliHarga").value="";
   loadMenu23(); loadSupplier43();
 }
