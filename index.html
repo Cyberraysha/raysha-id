@@ -778,6 +778,7 @@ async function hapusShift(id){
   document.getElementById("hasilShift").innerText = "✅ Jadwal dihapus!";
   loadKaryawan61();
   async function loadGaji63(karCache){
+     document.getElementById("listGaji").innerHTML = "⏳ Hitung gaji... toko=" + settingTokoId;
   if(!settingTokoId) return;
   const kar = karCache || await api("/rest/v1/karyawan?toko_id=eq." + settingTokoId + "&order=nama.asc");
   const bulan = document.getElementById("gajiBulan").value || new Date().toISOString().slice(0,7);
