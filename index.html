@@ -777,6 +777,7 @@ async function hapusShift(id){
   await api("/rest/v1/jadwal_shift?id=eq." + id, { method: "DELETE" });
   document.getElementById("hasilShift").innerText = "✅ Jadwal dihapus!";
   loadKaryawan61();
+}
   async function loadGaji63(karCache){
      document.getElementById("listGaji").innerHTML = "⏳ Hitung gaji... toko=" + settingTokoId;
   if(!settingTokoId) return;
