@@ -99,6 +99,21 @@ hr{border:none;border-top:1px solid #333;margin:20px 0;}
 <input id="menuStok" type="number" placeholder="Stok Awal, contoh: 100">
 <button onclick="tambahMenu23()">➕ TAMBAH MENU KE SUPABASE</button>
 <p id="hasilMenu23" style="font-size:13px;color:#ffe97a;"></p>
+<hr>
+<h3 style="color:#d4af37;">🚚 SUPPLIER - 4.3 (OWNER DOANG)</h3>
+<p style="font-size:12px;color:#aaa;text-align:left;">Pilih toko di 2.1 dulu. Beli stok = stok menu otomatis nambah + riwayat kesimpen di Supabase.</p>
+<div id="listSupplier" style="text-align:left;"></div>
+<input id="supplierNama" placeholder="Nama Supplier, contoh: Supplier Roti">
+<input id="supplierHp" placeholder="No HP Supplier (boleh kosong)">
+<button onclick="tambahSupplier()">➕ TAMBAH SUPPLIER</button>
+<hr>
+<select id="pilihSupplier"><option value="">-- Pilih Supplier --</option></select>
+<select id="pilihMenuBeli"><option value="">-- Pilih Menu Yang Dibeli --</option></select>
+<input id="beliJumlah" type="number" placeholder="Jumlah Beli, contoh: 50">
+<input id="beliHarga" type="number" placeholder="Harga Beli per 1, contoh: 5000">
+<button onclick="beliStok()">🚚 BELI STOK - STOK OTOMATIS NAMBAH</button>
+<p id="hasilSupplier" style="font-size:13px;color:#ffe97a;"></p>
+<div id="riwayatBeli" style="text-align:left;"></div>
 </div>
 </div>
 <script>
@@ -396,10 +411,10 @@ async function loadToko(){
 }
 async function loadSettingToko(){
   settingTokoId = document.getElementById("pilihTokoSetting").value;
-  if(!settingTokoId){ document.getElementById("setNama").value=""; document.getElementById("setLogo").value=""; document.getElementById("setAlamat").value=""; document.getElementById("setWarna").value="#d4af37"; document.getElementById("setHeader").value=""; document.getElementById("setFooter").value=""; document.getElementById("listMenu23").innerHTML=""; return; }
+  if(!settingTokoId){ document.getElementById("setNama").value=""; document.getElementById("setLogo").value=""; document.getElementById("setAlamat").value=""; document.getElementById("setWarna").value="#d4af37"; document.getElementById("setHeader").value=""; document.getElementById("setFooter").value=""; document.getElementById("listMenu23").innerHTML=""; document.getElementById("listSupplier").innerHTML=""; document.getElementById("riwayatBeli").innerHTML=""; return; }
   const data = await api("/rest/v1/toko?id=eq." + settingTokoId);
   if(data[0]){ document.getElementById("setNama").value = data[0].nama_toko || ""; document.getElementById("setLogo").value = data[0].logo_url || ""; document.getElementById("setAlamat").value = data[0].alamat || ""; document.getElementById("setWarna").value = data[0].warna_utama || "#d4af37"; document.getElementById("setHeader").value = data[0].header_struk || ""; document.getElementById("setFooter").value = data[0].footer_struk || ""; }
-  loadMenu23();
+  loadMenu23(); loadSupplier43();
 }
 async function simpanSetting(){
   if(!settingTokoId){ alert("Pilih toko dulu!"); return; }
@@ -438,7 +453,7 @@ async function tambahMenu23(){
   if(!nama || !harga){ alert("Isi Nama + Harga!"); return; }
   const r = await api("/rest/v1/menu", { method: "POST", body: JSON.stringify({ toko_id: settingTokoId, nama_menu: nama, harga_jual: harga, kategori: kategori, stok: stok }) });
   if(r && r.error){ document.getElementById("hasilMenu23").innerText = "Gagal: " + r.error.message; }
-  else { document.getElementById("hasilMenu23").innerText = "✅ Menu " + nama + " TERSIMPAN DI SUPABASE!"; document.getElementById("menuNama").value=""; document.getElementById("menuHarga").value=""; document.getElementById("menuKategori").value=""; document.getElementById("menuStok").value=""; loadMenu23(); }
+  else { document.getElementById("hasilMenu23").innerText = "✅ Menu " + nama + " TERSIMPAN DI SUPABASE!"; document.getElementById("menuNama").value=""; document.getElementById("menuHarga").value=""; document.getElementById("menuKategori").value=""; document.getElementById("menuStok").value=""; loadMenu23(); loadSupplier43(); }
 }
 async function editMenu23(id, nama, hargaLama, stokLama){
   const hargaBaru = prompt("Harga baru untuk " + nama + ":", hargaLama);
@@ -447,13 +462,56 @@ async function editMenu23(id, nama, hargaLama, stokLama){
   if(stokBaru===null) return;
   await api("/rest/v1/menu?id=eq." + id, { method: "PATCH", body: JSON.stringify({ harga_jual: Number(hargaBaru), stok: Number(stokBaru) }) });
   document.getElementById("hasilMenu23").innerText = "✅ " + nama + " di-update di Supabase!";
-  loadMenu23();
+  loadMenu23(); loadSupplier43();
 }
 async function hapusMenu23(id, nama){
   if(!confirm("Hapus menu " + nama + " dari Supabase?")) return;
   await api("/rest/v1/menu?id=eq." + id, { method: "DELETE" });
   document.getElementById("hasilMenu23").innerText = "✅ " + nama + " dihapus dari Supabase!";
-  loadMenu23();
+  loadMenu23(); loadSupplier43();
+}
+async function loadSupplier43(){
+  if(!settingTokoId) return;
+  const sup = await api("/rest/v1/supplier?toko_id=eq." + settingTokoId + "&order=nama_supplier.asc");
+  const menu = await api("/rest/v1/menu?toko_id=eq." + settingTokoId + "&order=nama_menu.asc");
+  let html = "";
+  if(!sup.length) html = "<small style='color:#aaa;'>Belum ada supplier.</small>";
+  sup.forEach(s=>{ html += `<div class="tokoItem"><b>🚚 ${s.nama_supplier}</b><br><small>${s.no_hp||''}</small></div>`; });
+  document.getElementById("listSupplier").innerHTML = html;
+  let optS = `<option value="">-- Pilih Supplier --</option>`; sup.forEach(s=>{ optS += `<option value="${s.id}">${s.nama_supplier}</option>`; }); document.getElementById("pilihSupplier").innerHTML = optS;
+  let optM = `<option value="">-- Pilih Menu Yang Dibeli --</option>`; menu.forEach(m=>{ optM += `<option value="${m.id}">${m.nama_menu} - Stok: ${m.stok}</option>`; }); document.getElementById("pilihMenuBeli").innerHTML = optM;
+  const beli = await api("/rest/v1/pembelian_stok?toko_id=eq." + settingTokoId + "&order=tanggal.desc&limit=10");
+  let htmlB = "<p style='color:#d4af37;margin:10px 0 4px;'>🧾 RIWAYAT BELI TERAKHIR</p>";
+  if(!beli.length) htmlB += "<small style='color:#aaa;'>Belum ada pembelian.</small>";
+  beli.forEach(b=>{ const m = menu.find(x=>x.id===b.menu_id); const s = sup.find(x=>x.id===b.supplier_id); htmlB += `<div class="tokoItem"><b>${m?m.nama_menu:'Menu'} x ${b.jumlah}</b><br><small>dari ${s?s.nama_supplier:'Supplier'} • @ Rp ${Number(b.harga_beli).toLocaleString('id-ID')} • Total Rp ${Number(b.total).toLocaleString('id-ID')}<br>${new Date(b.tanggal).toLocaleString('id-ID')}</small></div>`; });
+  document.getElementById("riwayatBeli").innerHTML = htmlB;
+}
+async function tambahSupplier(){
+  if(!settingTokoId){ alert("Pilih toko dulu di 2.1!"); return; }
+  const nama = document.getElementById("supplierNama").value.trim();
+  const hp = document.getElementById("supplierHp").value.trim();
+  if(!nama){ alert("Isi Nama Supplier!"); return; }
+  const r = await api("/rest/v1/supplier", { method: "POST", body: JSON.stringify({ toko_id: settingTokoId, nama_supplier: nama, no_hp: hp }) });
+  if(r && r.error){ document.getElementById("hasilSupplier").innerText = "Gagal: " + r.error.message; }
+  else { document.getElementById("hasilSupplier").innerText = "✅ Supplier " + nama + " TERSIMPAN!"; document.getElementById("supplierNama").value=""; document.getElementById("supplierHp").value=""; loadSupplier43(); }
+}
+async function beliStok(){
+  if(!settingTokoId){ alert("Pilih toko dulu di 2.1!"); return; }
+  const supplierId = document.getElementById("pilihSupplier").value;
+  const menuId = document.getElementById("pilihMenuBeli").value;
+  const jumlah = Number(document.getElementById("beliJumlah").value);
+  const harga = Number(document.getElementById("beliHarga").value);
+  if(!supplierId || !menuId || !jumlah || jumlah<=0 || harga<0){ alert("Pilih Supplier + Menu, isi Jumlah + Harga Beli!"); return; }
+  const menuNow = await api("/rest/v1/menu?id=eq." + menuId);
+  if(!menuNow[0]){ alert("Menu tidak ditemukan!"); return; }
+  const total = jumlah * harga;
+  if(!confirm("Beli " + menuNow[0].nama_menu + " x " + jumlah + " @ Rp " + harga.toLocaleString('id-ID') + " = Rp " + total.toLocaleString('id-ID') + " ? Stok " + menuNow[0].stok + " -> " + (Number(menuNow[0].stok)+jumlah))) return;
+  const r = await api("/rest/v1/pembelian_stok", { method: "POST", body: JSON.stringify({ toko_id: settingTokoId, supplier_id: supplierId, menu_id: menuId, jumlah: jumlah, harga_beli: harga, total: total }) });
+  if(r && r.error){ document.getElementById("hasilSupplier").innerText = "Gagal: " + r.error.message; return; }
+  await api("/rest/v1/menu?id=eq." + menuId, { method: "PATCH", body: JSON.stringify({ stok: Number(menuNow[0].stok) + jumlah }) });
+  document.getElementById("hasilSupplier").innerText = "✅ BELI BERHASIL! " + menuNow[0].nama_menu + " stok jadi " + (Number(menuNow[0].stok)+jumlah) + " • Total Rp " + total.toLocaleString('id-ID');
+  document.getElementById("beliJumlah").value=""; document.getElementById("beliHarga").value="";
+  loadMenu23(); loadSupplier43();
 }
 async function toggleLisensi(id, nilaiBaru){ await api("/rest/v1/toko?id=eq." + id, { method: "PATCH", body: JSON.stringify({ lisensi_aktif: nilaiBaru }) }); loadToko(); }
 </script>
