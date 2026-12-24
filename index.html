@@ -25,6 +25,8 @@ hr{border:none;border-top:1px solid #333;margin:20px 0;}
 .btnOn{background:linear-gradient(180deg,#7aff8a,#0a0,#050) !important;color:white;box-shadow:0 4px 0 #030 !important;margin-top:8px;}
 .menuItem{background:#111;border:1px solid #d4af37;border-radius:12px;padding:12px;margin-bottom:10px;text-align:left;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
 .menuItem.habis{opacity:.4;border-color:#666;cursor:not-allowed;}
+.menuItem.menipis{border-color:#ff9800;background:#2a1a00;}
+.menuItem.menipis small{color:#ffb74d;font-weight:900;}
 .menuItem b{color:white;}
 .menuItem small{color:#d4af37;}
 .harga{color:#ffe97a;font-weight:900;font-size:16px;white-space:nowrap;}
@@ -229,7 +231,10 @@ async function cekToko(){
   const menu = await api("/rest/v1/menu?toko_id=eq." + t.id + "&order=nama_menu.asc");
   menuAllCache = menu;
   let html = "<p style='color:#d4af37;margin:14px 0 4px;'>🍽️ MENU - TAP BUAT TAMBAH</p>";
-  menu.forEach(m=>{ const habis = Number(m.stok) <= 0; html += `<div class="menuItem ${habis?'habis':''}" onclick="${habis ? `alert('⛔ ${m.nama_menu} HABIS!')` : `tambahKeranjang('${m.id}','${m.nama_menu}',${m.harga_jual})`}"><div><b>${m.nama_menu}</b><br><small>${m.kategori} • Stok: ${m.stok} ${habis?'• ⛔ HABIS':''}</small></div><div class="harga">Rp ${Number(m.harga_jual).toLocaleString('id-ID')}</div></div>`; });
+  const menipisList = menu.filter(m=>Number(m.stok)>0 && Number(m.stok)<=5);
+  const habisList = menu.filter(m=>Number(m.stok)<=0);
+  if(!isQRMode && (menipisList.length || habisList.length)){ html += `<div style="background:#2a1a00;border:1px solid #ff9800;border-radius:12px;padding:12px;margin-bottom:10px;text-align:left;"><b style="color:#ffb74d;">⚠️ WARNING STOK</b><br>`; menipisList.forEach(m=>{ html += `<small style="color:#ffb74d;">⚠️ ${m.nama_menu} tinggal ${m.stok}</small><br>`; }); habisList.forEach(m=>{ html += `<small style="color:#ff8888;">⛔ ${m.nama_menu} HABIS</small><br>`; }); html += `</div>`; }
+  menu.forEach(m=>{ const habis = Number(m.stok) <= 0; const menipis = !habis && Number(m.stok) <= 5; html += `<div class="menuItem ${habis?'habis':''} ${menipis?'menipis':''}" onclick="${habis ? `alert('⛔ ${m.nama_menu} HABIS!')` : `tambahKeranjang('${m.id}','${m.nama_menu}',${m.harga_jual})`}"><div><b>${m.nama_menu}</b><br><small>${m.kategori} • Stok: ${m.stok} ${habis?'• ⛔ HABIS':''} ${menipis?'• ⚠️ STOK MENIPIS':''}</small></div><div class="harga">Rp ${Number(m.harga_jual).toLocaleString('id-ID')}</div></div>`; });
   document.getElementById("listMenuToko").innerHTML = html;
   if(isQRMode){
     const mejaTarget = meja.find(m=>m.nomor_meja===mejaQR);
