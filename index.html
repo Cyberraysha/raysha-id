@@ -114,6 +114,15 @@ hr{border:none;border-top:1px solid #333;margin:20px 0;}
 <button onclick="beliStok()">🚚 BELI STOK - STOK OTOMATIS NAMBAH</button>
 <p id="hasilSupplier" style="font-size:13px;color:#ffe97a;"></p>
 <div id="riwayatBeli" style="text-align:left;"></div>
+<hr>
+<h3 style="color:#d4af37;">💸 BIAYA OPERASIONAL - 5.1 (OWNER DOANG)</h3>
+<p style="font-size:12px;color:#aaa;text-align:left;">Pilih toko di 2.1 dulu. Biaya ini ngurangin Laba Kotor jadi LABA BERSIH. Kesimpen di Supabase.</p>
+<select id="biayaKategori"><option>Gaji</option><option>Sewa</option><option>Listrik</option><option>Gas</option><option>Air</option><option>Plastik / Kemasan</option><option>Transport</option><option>Lainnya</option></select>
+<input id="biayaNama" placeholder="Nama Biaya, contoh: Listrik hari ini">
+<input id="biayaJumlah" type="number" placeholder="Jumlah Rp, contoh: 5000">
+<button onclick="tambahBiaya()">💸 CATAT BIAYA</button>
+<p id="hasilBiaya" style="font-size:13px;color:#ffe97a;"></p>
+<div id="riwayatBiaya" style="text-align:left;"></div>
 </div>
 </div>
 <script>
@@ -197,8 +206,10 @@ async function loadLaporan(){
   if(isQRMode){ document.getElementById("laporanBox").innerHTML = ""; document.getElementById("laporanBox").style.display="none"; return; }
   const selesai = await api("/rest/v1/orders?toko_id=eq." + tokoIdNow + "&status=eq.Selesai&order=tanggal.desc&limit=100");
   const hariIni = new Date().toISOString().slice(0,10);
-  let omzetHariIni = 0, trxHariIni = 0, omzetTotal = 0, modalHariIni = 0, modalTotal = 0;
+  let omzetHariIni = 0, trxHariIni = 0, omzetTotal = 0, modalHariIni = 0, modalTotal = 0, biayaHariIni = 0, biayaTotal = 0;
   selesai.forEach(o=>{ omzetTotal += Number(o.total); if(String(o.tanggal).slice(0,10)===hariIni){ omzetHariIni += Number(o.total); trxHariIni++; } });
+  const biaya = await api("/rest/v1/biaya_operasional?toko_id=eq." + tokoIdNow + "&order=tanggal.desc&limit=500");
+  if(Array.isArray(biaya)) biaya.forEach(b=>{ biayaTotal += Number(b.jumlah); if(String(b.tanggal).slice(0,10)===hariIni) biayaHariIni += Number(b.jumlah); });
   let best = "-";
   if(selesai.length){
     const ids = selesai.map(o=>o.id).join(",");
@@ -216,9 +227,11 @@ async function loadLaporan(){
     let maxId = null, maxQty = 0; for(const k in hitung){ if(hitung[k]>maxQty){ maxQty=hitung[k]; maxId=k; } }
     if(maxId){ const m = menuAll.find(x=>x.id===maxId); if(m) best = m.nama_menu + " x " + maxQty; }
   }
-  const labaHariIni = omzetHariIni - modalHariIni;
-  const labaTotal = omzetTotal - modalTotal;
-  document.getElementById("laporanBox").innerHTML = `<div class="laporanBox"><b>📊 LAPORAN HARI INI (${hariIni}) - 5.1 LABA RUGI</b><br><br><div class="cartItem"><span>Omzet Hari Ini</span><b style="color:#4da6ff;">Rp ${omzetHariIni.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Modal Hari Ini</span><b style="color:#ff8888;">- Rp ${modalHariIni.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>💰 LABA KOTOR HARI INI</span><b style="color:#7aff8a;">Rp ${labaHariIni.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Transaksi Hari Ini</span><b>${trxHariIni}x</b></div><hr><div class="cartItem"><span>Total Semua Omzet</span><b>Rp ${omzetTotal.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Total Semua Modal</span><b>- Rp ${modalTotal.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>💰 TOTAL LABA KOTOR</span><b style="color:#7aff8a;">Rp ${labaTotal.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Paling Laku</span><b>${best}</b></div><small style="color:#aaa;">Modal = harga_modal menu x qty kejual. Menu modal 0 = laba kehitung full, isi modalnya di 2.3 / beli supplier.</small></div>`;
+  const labaKotorHariIni = omzetHariIni - modalHariIni;
+  const labaBersihHariIni = labaKotorHariIni - biayaHariIni;
+  const labaKotorTotal = omzetTotal - modalTotal;
+  const labaBersihTotal = labaKotorTotal - biayaTotal;
+  document.getElementById("laporanBox").innerHTML = `<div class="laporanBox"><b>📊 LAPORAN HARI INI (${hariIni}) - 5.1 LABA RUGI</b><br><br><div class="cartItem"><span>Omzet Hari Ini</span><b style="color:#4da6ff;">Rp ${omzetHariIni.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Modal Hari Ini</span><b style="color:#ff8888;">- Rp ${modalHariIni.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>💰 LABA KOTOR HARI INI</span><b>Rp ${labaKotorHariIni.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Biaya Operasional Hari Ini</span><b style="color:#ff8888;">- Rp ${biayaHariIni.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>💰💰 LABA BERSIH HARI INI</span><b style="color:#7aff8a;">Rp ${labaBersihHariIni.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Transaksi Hari Ini</span><b>${trxHariIni}x</b></div><hr><div class="cartItem"><span>Total Semua Omzet</span><b>Rp ${omzetTotal.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Total Semua Modal</span><b>- Rp ${modalTotal.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>💰 TOTAL LABA KOTOR</span><b>Rp ${labaKotorTotal.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Total Biaya Operasional</span><b>- Rp ${biayaTotal.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>💰💰 TOTAL LABA BERSIH</span><b style="color:#7aff8a;">Rp ${labaBersihTotal.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Paling Laku</span><b>${best}</b></div><small style="color:#aaa;">Omzet - Modal = Laba Kotor. Laba Kotor - Biaya Operasional = Laba Bersih.</small></div>`;
 }
 function tampilkanQR(){
   if(!mejaTerpilih){ alert("Pilih Meja dulu!"); return; }
@@ -421,10 +434,10 @@ async function loadToko(){
 }
 async function loadSettingToko(){
   settingTokoId = document.getElementById("pilihTokoSetting").value;
-  if(!settingTokoId){ document.getElementById("setNama").value=""; document.getElementById("setLogo").value=""; document.getElementById("setAlamat").value=""; document.getElementById("setWarna").value="#d4af37"; document.getElementById("setHeader").value=""; document.getElementById("setFooter").value=""; document.getElementById("listMenu23").innerHTML=""; document.getElementById("listSupplier").innerHTML=""; document.getElementById("riwayatBeli").innerHTML=""; return; }
+  if(!settingTokoId){ document.getElementById("setNama").value=""; document.getElementById("setLogo").value=""; document.getElementById("setAlamat").value=""; document.getElementById("setWarna").value="#d4af37"; document.getElementById("setHeader").value=""; document.getElementById("setFooter").value=""; document.getElementById("listMenu23").innerHTML=""; document.getElementById("listSupplier").innerHTML=""; document.getElementById("riwayatBeli").innerHTML=""; document.getElementById("riwayatBiaya").innerHTML=""; return; }
   const data = await api("/rest/v1/toko?id=eq." + settingTokoId);
   if(data[0]){ document.getElementById("setNama").value = data[0].nama_toko || ""; document.getElementById("setLogo").value = data[0].logo_url || ""; document.getElementById("setAlamat").value = data[0].alamat || ""; document.getElementById("setWarna").value = data[0].warna_utama || "#d4af37"; document.getElementById("setHeader").value = data[0].header_struk || ""; document.getElementById("setFooter").value = data[0].footer_struk || ""; }
-  loadMenu23(); loadSupplier43();
+  loadMenu23(); loadSupplier43(); loadBiaya51();
 }
 async function simpanSetting(){
   if(!settingTokoId){ alert("Pilih toko dulu!"); return; }
@@ -524,6 +537,30 @@ async function beliStok(){
   document.getElementById("hasilSupplier").innerText = "✅ BELI BERHASIL! " + menuNow[0].nama_menu + " stok jadi " + (Number(menuNow[0].stok)+jumlah) + " • Modal Rp " + harga.toLocaleString('id-ID') + " • Total Rp " + total.toLocaleString('id-ID');
   document.getElementById("beliJumlah").value=""; document.getElementById("beliHarga").value="";
   loadMenu23(); loadSupplier43();
+}
+async function loadBiaya51(){
+  if(!settingTokoId) return;
+  const biaya = await api("/rest/v1/biaya_operasional?toko_id=eq." + settingTokoId + "&order=tanggal.desc&limit=10");
+  let html = "<p style='color:#d4af37;margin:10px 0 4px;'>🧾 RIWAYAT BIAYA TERAKHIR</p>";
+  if(!Array.isArray(biaya) || !biaya.length) html += "<small style='color:#aaa;'>Belum ada biaya.</small>";
+  else biaya.forEach(b=>{ html += `<div class="tokoItem"><b>💸 ${b.nama_biaya}</b><br><small>${b.kategori} • Rp ${Number(b.jumlah).toLocaleString('id-ID')}<br>${new Date(b.tanggal).toLocaleString('id-ID')}</small><br><button class="miniBtn miniDel" onclick="hapusBiaya('${b.id}','${b.nama_biaya}')">HAPUS</button></div>`; });
+  document.getElementById("riwayatBiaya").innerHTML = html;
+}
+async function tambahBiaya(){
+  if(!settingTokoId){ alert("Pilih toko dulu di 2.1!"); return; }
+  const kategori = document.getElementById("biayaKategori").value;
+  const nama = document.getElementById("biayaNama").value.trim();
+  const jumlah = Number(document.getElementById("biayaJumlah").value);
+  if(!nama || !jumlah || jumlah<=0){ alert("Isi Nama Biaya + Jumlah!"); return; }
+  const r = await api("/rest/v1/biaya_operasional", { method: "POST", body: JSON.stringify({ toko_id: settingTokoId, kategori: kategori, nama_biaya: nama, jumlah: jumlah }) });
+  if(r && r.error){ document.getElementById("hasilBiaya").innerText = "Gagal: " + r.error.message; }
+  else { document.getElementById("hasilBiaya").innerText = "✅ Biaya " + nama + " Rp " + jumlah.toLocaleString('id-ID') + " TERCATAT!"; document.getElementById("biayaNama").value=""; document.getElementById("biayaJumlah").value=""; loadBiaya51(); }
+}
+async function hapusBiaya(id, nama){
+  if(!confirm("Hapus biaya " + nama + "?")) return;
+  await api("/rest/v1/biaya_operasional?id=eq." + id, { method: "DELETE" });
+  document.getElementById("hasilBiaya").innerText = "✅ Biaya " + nama + " dihapus!";
+  loadBiaya51();
 }
 async function toggleLisensi(id, nilaiBaru){ await api("/rest/v1/toko?id=eq." + id, { method: "PATCH", body: JSON.stringify({ lisensi_aktif: nilaiBaru }) }); loadToko(); }
 </script>
