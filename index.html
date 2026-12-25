@@ -176,6 +176,18 @@ hr{border:none;border-top:1px solid #333;margin:20px 0;}
 <label style="display:block;text-align:left;font-size:12px;color:#aaa;">Bulan Gaji</label>
 <input id="gajiBulan" type="month" onchange="loadGaji63()">
 <div id="listGaji" style="text-align:left;"></div>
+<hr>
+<h3 style="color:#d4af37;">🎁 PROMO - 7.2 (OWNER DOANG)</h3>
+<p style="font-size:12px;color:#aaa;text-align:left;">Pilih toko di 2.1 dulu. Owner bebas bikin promo apa aja.</p>
+<div id="listPromo" style="text-align:left;"></div>
+<input id="promoNama" placeholder="Nama Promo, contoh: Jumat Berkah">
+<select id="promoJenis" onchange="isiPromoJenis()"><option value="Persen">A - Diskon %</option><option value="BeliGratis">B - Beli X Gratis Y</option></select>
+<input id="promoNilai" type="number" placeholder="Diskon %, contoh: 10">
+<select id="promoMenu" style="display:none;"><option value="">-- Pilih Menu Promo --</option></select>
+<input id="promoBeli" type="number" placeholder="Beli berapa, contoh: 2" style="display:none;">
+<input id="promoGratis" type="number" placeholder="Gratis berapa, contoh: 1" style="display:none;">
+<button onclick="tambahPromo72()">🎁 BIKIN PROMO</button>
+<p id="hasilPromo" style="font-size:13px;color:#ffe97a;"></p>
 </div>
 </div>
 <script>
@@ -506,10 +518,10 @@ async function loadToko(){
 }
 async function loadSettingToko(){
   settingTokoId = document.getElementById("pilihTokoSetting").value;
-  if(!settingTokoId){ document.getElementById("setNama").value=""; document.getElementById("setLogo").value=""; document.getElementById("setAlamat").value=""; document.getElementById("setWarna").value="#d4af37"; document.getElementById("setHeader").value=""; document.getElementById("setFooter").value=""; document.getElementById("setQris").value=""; document.getElementById("setBankNama").value=""; document.getElementById("setBankNomor").value=""; document.getElementById("setBankPemilik").value=""; document.getElementById("previewQris54").innerHTML=""; document.getElementById("listMenu23").innerHTML=""; document.getElementById("listSupplier").innerHTML=""; document.getElementById("riwayatBeli").innerHTML=""; document.getElementById("riwayatBiaya").innerHTML=""; document.getElementById("listHP").innerHTML=""; document.getElementById("listKaryawan").innerHTML=""; document.getElementById("listAbsensiHariIni").innerHTML=""; document.getElementById("listShift").innerHTML=""; document.getElementById("listGaji").innerHTML=""; return; }
+  if(!settingTokoId){ document.getElementById("setNama").value=""; document.getElementById("setLogo").value=""; document.getElementById("setAlamat").value=""; document.getElementById("setWarna").value="#d4af37"; document.getElementById("setHeader").value=""; document.getElementById("setFooter").value=""; document.getElementById("setQris").value=""; document.getElementById("setBankNama").value=""; document.getElementById("setBankNomor").value=""; document.getElementById("setBankPemilik").value=""; document.getElementById("previewQris54").innerHTML=""; document.getElementById("listMenu23").innerHTML=""; document.getElementById("listSupplier").innerHTML=""; document.getElementById("riwayatBeli").innerHTML=""; document.getElementById("riwayatBiaya").innerHTML=""; document.getElementById("listHP").innerHTML=""; document.getElementById("listKaryawan").innerHTML=""; document.getElementById("listAbsensiHariIni").innerHTML=""; document.getElementById("listShift").innerHTML=""; document.getElementById("listGaji").innerHTML=""; document.getElementById("listPromo").innerHTML=""; return; }
   const data = await api("/rest/v1/toko?id=eq." + settingTokoId);
   if(data[0]){ document.getElementById("setNama").value = data[0].nama_toko || ""; document.getElementById("setLogo").value = data[0].logo_url || ""; document.getElementById("setAlamat").value = data[0].alamat || ""; document.getElementById("setWarna").value = data[0].warna_utama || "#d4af37"; document.getElementById("setHeader").value = data[0].header_struk || ""; document.getElementById("setFooter").value = data[0].footer_struk || ""; document.getElementById("setQris").value = data[0].qris_url || ""; document.getElementById("setBankNama").value = data[0].bank_nama || ""; document.getElementById("setBankNomor").value = data[0].bank_nomor || ""; document.getElementById("setBankPemilik").value = data[0].bank_pemilik || ""; document.getElementById("previewQris54").innerHTML = data[0].qris_url ? `<img src="${data[0].qris_url}" style="max-width:200px;border-radius:12px;">` : ""; }
-  loadMenu23(); loadSupplier43(); loadBiaya51(); loadHP52(); loadKaryawan61();
+  loadMenu23(); loadSupplier43(); loadBiaya51(); loadHP52(); loadKaryawan61(); loadPromo72();
 }
 async function simpanSetting(){
   if(!settingTokoId){ alert("Pilih toko dulu!"); return; }
@@ -555,7 +567,7 @@ async function tambahMenu23(){
   if(!nama || !harga){ alert("Isi Nama + Harga!"); return; }
   const r = await api("/rest/v1/menu", { method: "POST", body: JSON.stringify({ toko_id: settingTokoId, nama_menu: nama, harga_jual: harga, kategori: kategori, stok: stok }) });
   if(r && r.error){ document.getElementById("hasilMenu23").innerText = "Gagal: " + r.error.message; }
-  else { document.getElementById("hasilMenu23").innerText = "✅ Menu " + nama + " TERSIMPAN DI SUPABASE!"; document.getElementById("menuNama").value=""; document.getElementById("menuHarga").value=""; document.getElementById("menuKategori").value=""; document.getElementById("menuStok").value=""; loadMenu23(); loadSupplier43(); }
+  else { document.getElementById("hasilMenu23").innerText = "✅ Menu " + nama + " TERSIMPAN DI SUPABASE!"; document.getElementById("menuNama").value=""; document.getElementById("menuHarga").value=""; document.getElementById("menuKategori").value=""; document.getElementById("menuStok").value=""; loadMenu23(); loadSupplier43(); loadPromo72(); }
 }
 async function editMenu23(id, nama, hargaLama, stokLama, modalLama){
   const hargaBaru = prompt("Harga jual baru untuk " + nama + ":", hargaLama);
@@ -805,6 +817,46 @@ async function loadGaji63(karCache){
   html += `<div class="tokoItem"><b style="color:#ffe97a;">TOTAL GAJI SEMUA: Rp ${totalSemua.toLocaleString('id-ID')}</b></div>`;
   box.innerHTML = html;
 }
+function isiPromoJenis(){
+  const j=document.getElementById("promoJenis").value;
+  document.getElementById("promoNilai").style.display=j==="Persen"?"block":"none";
+  document.getElementById("promoMenu").style.display=j==="BeliGratis"?"block":"none";
+  document.getElementById("promoBeli").style.display=j==="BeliGratis"?"block":"none";
+  document.getElementById("promoGratis").style.display=j==="BeliGratis"?"block":"none";
+}
+async function loadPromo72(){
+  if(!settingTokoId) return;
+  const menu=await api("/rest/v1/menu?toko_id=eq."+settingTokoId+"&order=nama_menu.asc");
+  let opt=`<option value="">-- Pilih Menu Promo --</option>`;
+  if(Array.isArray(menu)) menu.forEach(m=>{opt+=`<option value="${m.id}">${m.nama_menu}</option>`;});
+  document.getElementById("promoMenu").innerHTML=opt;
+  const promo=await api("/rest/v1/promo?toko_id=eq."+settingTokoId+"&order=created_at.desc");
+  let html="";
+  if(!Array.isArray(promo)||!promo.length) html="<small style='color:#aaa;'>Belum ada promo.</small>";
+  else promo.forEach(p=>{
+    const m=Array.isArray(menu)?menu.find(x=>x.id===p.menu_id):null;
+    const ket=p.jenis==="Persen"?("Diskon "+p.nilai+"%"):("Beli "+p.beli_qty+" Gratis "+p.gratis_qty+" "+(m?m.nama_menu:""));
+    html+=`<div class="tokoItem"><b>🎁 ${p.nama}</b><br><small>${ket} • ${p.aktif?"✅ AKTIF":"⛔ NONAKTIF"}</small><br><button class="miniBtn" onclick="togglePromo72('${p.id}',${!p.aktif})">${p.aktif?"MATIIN":"HIDUPIN"}</button><button class="miniBtn miniDel" onclick="hapusPromo72('${p.id}','${p.nama}')">HAPUS</button></div>`;
+  });
+  document.getElementById("listPromo").innerHTML=html;
+}
+async function tambahPromo72(){
+  if(!settingTokoId){alert("Pilih toko dulu di 2.1!");return;}
+  const nama=document.getElementById("promoNama").value.trim();
+  const jenis=document.getElementById("promoJenis").value;
+  const nilai=Number(document.getElementById("promoNilai").value||0);
+  const menuId=document.getElementById("promoMenu").value||null;
+  const beli=Number(document.getElementById("promoBeli").value||0);
+  const gratis=Number(document.getElementById("promoGratis").value||0);
+  if(!nama){alert("Isi Nama Promo!");return;}
+  if(jenis==="Persen"&&(!nilai||nilai<=0||nilai>100)){alert("Isi Diskon % 1-100!");return;}
+  if(jenis==="BeliGratis"&&(!menuId||!beli||!gratis)){alert("Pilih Menu + Beli + Gratis!");return;}
+  const r=await api("/rest/v1/promo",{method:"POST",body:JSON.stringify({toko_id:settingTokoId,nama:nama,jenis:jenis,nilai:nilai,menu_id:menuId,beli_qty:beli,gratis_qty:gratis,aktif:true})});
+  if(r&&r.error){document.getElementById("hasilPromo").innerText="Gagal: "+r.error.message;}
+  else{document.getElementById("hasilPromo").innerText="✅ Promo "+nama+" TERSIMPAN!";document.getElementById("promoNama").value="";document.getElementById("promoNilai").value="";loadPromo72();}
+}
+async function togglePromo72(id,nilaiBaru){await api("/rest/v1/promo?id=eq."+id,{method:"PATCH",body:JSON.stringify({aktif:nilaiBaru})});loadPromo72();}
+async function hapusPromo72(id,nama){if(!confirm("Hapus promo "+nama+"?"))return;await api("/rest/v1/promo?id=eq."+id,{method:"DELETE"});loadPromo72();}
 async function toggleLisensi(id, nilaiBaru){ await api("/rest/v1/toko?id=eq." + id, { method: "PATCH", body: JSON.stringify({ lisensi_aktif: nilaiBaru }) }); loadToko(); }
 </script>
 </body>
