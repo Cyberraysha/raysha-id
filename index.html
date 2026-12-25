@@ -170,10 +170,6 @@ hr{border:none;border-top:1px solid #333;margin:20px 0;}
 <button onclick="tambahShift()">🗓️ SIMPAN JADWAL SHIFT</button>
 <p id="hasilShift" style="font-size:13px;color:#ffe97a;"></p>
 <div id="listShift" style="text-align:left;"></div>
- <hr>
-<h3 style="color:#d4af37;">💰 GAJI OTOMATIS - 6.3 (OWNER DOANG)</h3>
-<input id="gajiBulan" type="month" onchange="loadGaji63()">
-<div id="listGaji" style="text-align:left;"></div> 
 </div>
 </div>
 <script>
@@ -698,9 +694,6 @@ async function loadKaryawan61(){
   const tglShift = document.getElementById("shiftTanggal");
   if(tglShift && !tglShift.value) tglShift.value = hariIni;
   loadShift62(kar);
-   const blnGaji = document.getElementById("gajiBulan");
-  if(blnGaji && !blnGaji.value) blnGaji.value = hariIni.slice(0,7);
-  loadGaji63(kar); 
 }
 async function tambahKaryawan(){
   if(!settingTokoId){ alert("Pilih toko dulu di 2.1!"); return; }
@@ -777,27 +770,6 @@ async function hapusShift(id){
   await api("/rest/v1/jadwal_shift?id=eq." + id, { method: "DELETE" });
   document.getElementById("hasilShift").innerText = "✅ Jadwal dihapus!";
   loadKaryawan61();
-}
-  async function loadGaji63(karCache){
-     document.getElementById("listGaji").innerHTML = "⏳ Hitung gaji... toko=" + settingTokoId;
-  if(!settingTokoId) return;
-  const kar = karCache || await api("/rest/v1/karyawan?toko_id=eq." + settingTokoId + "&order=nama.asc");
-  const bulan = document.getElementById("gajiBulan").value || new Date().toISOString().slice(0,7);
-  const absBulan = await api("/rest/v1/absensi?toko_id=eq." + settingTokoId + "&tanggal=gte." + bulan + "-01&tanggal=lte." + bulan + "-31&limit=1000");
-  let totalGaji = 0;
-  let html = '<p style="color:#d4af37;">💰 GAJI BULAN ' + bulan + ' (Pembagi 26 Hari)</p>';
-  if(!Array.isArray(kar) || !kar.length) html += "<small>Belum ada karyawan.</small>";
-  else kar.forEach(function(k){
-    const hariMasuk = Array.isArray(absBulan) ? absBulan.filter(function(a){ return a.karyawan_id===k.id; }).length : 0;
-    const gajiPokok = Number(k.gaji_pokok||0);
-    const gajiPerHari = Math.round(gajiPokok / 26);
-    const gajiDiterima = Math.min(gajiPokok, gajiPerHari * hariMasuk);
-    totalGaji += gajiDiterima;
-    html += '<div class="tokoItem"><b>💰 ' + k.nama + '</b><br><small>Gaji Pokok: Rp ' + gajiPokok.toLocaleString('id-ID') + '<br>Hari Masuk: ' + hariMasuk + ' / 26<br>Potongan: - Rp ' + (gajiPokok-gajiDiterima).toLocaleString('id-ID') + '</small><br><b style="color:#7aff8a;">DITERIMA: Rp ' + gajiDiterima.toLocaleString('id-ID') + '</b></div>';
-  });
-  html += '<div class="tokoItem"><b>TOTAL GAJI ' + bulan + ': Rp ' + totalGaji.toLocaleString('id-ID') + '</b></div>';
-  document.getElementById("listGaji").innerHTML = html;
-}
 }
 async function toggleLisensi(id, nilaiBaru){ await api("/rest/v1/toko?id=eq." + id, { method: "PATCH", body: JSON.stringify({ lisensi_aktif: nilaiBaru }) }); loadToko(); }
 </script>
