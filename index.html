@@ -325,10 +325,10 @@ function downloadExcel55(jenis){
   csv += ["", "", "", esc("TOTAL"), totalKotor, "", totalPromo, totalManual, totalBayar].join(",") + "\n";
   const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
+  a.href = window.URL.createObjectURL(blob);
   a.download = "raysha-laporan-" + jenis + "-" + kunci + ".csv";
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  setTimeout(()=>window.URL.revokeObjectURL(a.href), 1000);
 }
 async function loadLaporan(){
   if(isQRMode){ document.getElementById("laporanBox").innerHTML = ""; document.getElementById("laporanBox").style.display="none"; return; }
