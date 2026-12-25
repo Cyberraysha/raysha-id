@@ -313,16 +313,16 @@ function downloadExcel55(jenis){
   const data = laporanOrdersCache.filter(o=>String(o.tanggal).slice(0,panjang)===kunci).slice().reverse();
   if(!data.length){ alert("Belum ada transaksi di periode " + kunci); return; }
   function esc(v){ return '"' + String(v===null||v===undefined?"":v).split('"').join('""') + '"'; }
-  let csv = "Tanggal,Jam,Meja,Metode Bayar,Penjualan Kotor,Nama Promo,Diskon Promo,Diskon Manual,Total Bayar\n";
+  let csv = "Tanggal;Jam;Meja;Metode Bayar;Penjualan Kotor;Nama Promo;Diskon Promo;Diskon Manual;Total Bayar\n";
   let totalKotor = 0, totalPromo = 0, totalManual = 0, totalBayar = 0;
   data.forEach(o=>{
     const tgl = new Date(o.tanggal);
     const meja = listMejaAll.find(m=>m.id===o.meja_id);
     const kotor = Number(o.total_kotor||0) > 0 ? Number(o.total_kotor) : Math.max(Number(o.total)+Number(o.diskon_promo||0)+Number(o.diskon_manual||0), laporanGrossCache[o.id]||0);
     totalKotor += kotor; totalPromo += Number(o.diskon_promo||0); totalManual += Number(o.diskon_manual||0); totalBayar += Number(o.total);
-    csv += [esc(tgl.toLocaleDateString('id-ID')), esc(tgl.toLocaleTimeString('id-ID')), esc(meja ? meja.nomor_meja : ""), esc(o.metode_bayar||""), kotor, esc(o.promo_nama||""), Number(o.diskon_promo||0), Number(o.diskon_manual||0), Number(o.total)].join(",") + "\n";
+    csv += [esc(tgl.toLocaleDateString('id-ID')), esc(tgl.toLocaleTimeString('id-ID')), esc(meja ? meja.nomor_meja : ""), esc(o.metode_bayar||""), kotor, esc(o.promo_nama||""), Number(o.diskon_promo||0), Number(o.diskon_manual||0), Number(o.total)].join(";") + "\n";
   });
-  csv += ["", "", "", esc("TOTAL"), totalKotor, "", totalPromo, totalManual, totalBayar].join(",") + "\n";
+  csv += ["", "", "", esc("TOTAL"), totalKotor, "", totalPromo, totalManual, totalBayar].join(";") + "\n";
   const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
   const a = document.createElement("a");
   a.href = window.URL.createObjectURL(blob);
