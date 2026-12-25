@@ -197,9 +197,28 @@ const params = new URLSearchParams(window.location.search);
 const slugToko = params.get("toko");
 const mejaQR = params.get("meja");
 const isQRMode = !!mejaQR;
-let mejaTerpilih = null, tokoIdNow = null, keranjang = [], namaMejaTerpilih = "", tipeUsaha = "resto", orderAktifId = null, totalAktif = 0, orderPerMeja = {}, namaTokoNow = "", alamatTokoNow = "", logoTokoNow = "", listMejaAll = [], menuAllCache = [], settingTokoId = null, warnaTokoNow = "#d4af37", headerTokoNow = "", footerTokoNow = "", diskonAktif = 0, laporanTanggal = new Date().toISOString().slice(0,10), laporanBulan = new Date().toISOString().slice(0,7), qrisUrlNow = "", bankNamaNow = "", bankNomorNow = "", bankPemilikNow = "";
+let mejaTerpilih = null, tokoIdNow = null, keranjang = [], namaMejaTerpilih = "", tipeUsaha = "resto", orderAktifId = null, totalAktif = 0, orderPerMeja = {}, namaTokoNow = "", alamatTokoNow = "", logoTokoNow = "", listMejaAll = [], menuAllCache = [], settingTokoId = null, warnaTokoNow = "#d4af37", headerTokoNow = "", footerTokoNow = "", diskonAktif = 0, laporanTanggal = new Date().toISOString().slice(0,10), laporanBulan = new Date().toISOString().slice(0,7), qrisUrlNow = "", bankNamaNow = "", bankNomorNow = "", bankPemilikNow = "", promoList = [], promoTerpilihId = "";
 if(slugToko){ cekToko(); }
 async function api(path, opt={}){ const r = await fetch(URL + path, { ...opt, headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json", ...(opt.headers||{}) } }); try{ return await r.json(); }catch(e){ return []; } }
+function hitungDiskonPromo(subtotal, qtyPerMenu){
+  const p = promoList.find(x=>x.id===promoTerpilihId);
+  if(!p) return { diskon:0, nama:"" };
+  if(p.jenis==="Persen") return { diskon: Math.round(subtotal * Number(p.nilai||0) / 100), nama:p.nama };
+  if(p.jenis==="BeliGratis"){
+    const qty = qtyPerMenu[p.menu_id] || 0;
+    const paket = Number(p.beli_qty||0) + Number(p.gratis_qty||0);
+    if(!paket) return { diskon:0, nama:p.nama };
+    const gratis = Math.floor(qty / paket) * Number(p.gratis_qty||0);
+    const m = menuAllCache.find(x=>x.id===p.menu_id);
+    return { diskon: gratis * Number(m ? m.harga_jual : 0), nama:p.nama, gratis:gratis };
+  }
+  return { diskon:0, nama:"" };
+}
+function opsiPromoHtml(){
+  let h = `<option value="">🎁 -- Tanpa Promo --</option>`;
+  promoList.forEach(p=>{ h += `<option value="${p.id}" ${p.id===promoTerpilihId?'selected':''}>🎁 ${p.nama}${p.jenis==='Persen' ? ' - Diskon ' + p.nilai + '%' : ' - Beli ' + p.beli_qty + ' Gratis ' + p.gratis_qty}</option>`; });
+  return h;
+}
 function infoBayarHtml(metode){
   if(metode==='QRIS'){
     if(!qrisUrlNow) return `<div class="infoBayarBox"><b>📱 QRIS</b><br><small>⚠️ Owner belum upload QRIS. Isi di Admin 5.4.</small></div>`;
@@ -236,7 +255,7 @@ async function pindahMeja(){
   await api("/rest/v1/meja?id=eq." + mejaTerpilih, { method: "PATCH", body: JSON.stringify({ status: "Kosong" }) });
   await api("/rest/v1/meja?id=eq." + tujuan, { method: "PATCH", body: JSON.stringify({ status: "Terisi" }) });
   alert("✅ BILL PINDAH! " + namaMejaTerpilih + " -> " + mejaTujuan.nomor_meja);
-  mejaTerpilih = null; orderAktifId = null; keranjang = []; diskonAktif = 0; cekToko();
+  mejaTerpilih = null; orderAktifId = null; keranjang = []; diskonAktif = 0; promoTerpilihId = ""; cekToko();
 }
 async function batalkanBill(){
   if(!orderAktifId){ alert("Belum ada bill!"); return; }
@@ -246,7 +265,7 @@ async function batalkanBill(){
   await api("/rest/v1/orders?id=eq." + orderAktifId, { method: "DELETE" });
   await api("/rest/v1/meja?id=eq." + mejaTerpilih, { method: "PATCH", body: JSON.stringify({ status: "Kosong" }) });
   alert("❌ BILL DIBATALKAN! " + namaMejaTerpilih + " jadi Kosong, stok balik.");
-  orderAktifId = null; totalAktif = 0; keranjang = []; diskonAktif = 0; cekToko();
+  orderAktifId = null; totalAktif = 0; keranjang = []; diskonAktif = 0; promoTerpilihId = ""; cekToko();
 }
 async function tampilkanStruk(orderId, total, metode, mejaNama, diskon){
   const det = await api("/rest/v1/order_detail?order_id=eq." + orderId);
@@ -256,7 +275,7 @@ async function tampilkanStruk(orderId, total, metode, mejaNama, diskon){
   const tgl = new Date().toLocaleString('id-ID');
   let isi = "";
   for(const mid in gabung){ const m = menuAll.find(x=>x.id===mid); const g = gabung[mid]; isi += `<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>${m ? m.nama_menu : 'Menu'} x ${g.jumlah}</span><span>${g.subtotal.toLocaleString('id-ID')}</span></div>`; }
-  const diskonHtml = diskon ? `<div style="display:flex;justify-content:space-between;font-size:13px;"><span>Diskon</span><span>- ${Number(diskon).toLocaleString('id-ID')}</span></div>` : "";
+  const diskonHtml = diskon ? `<div style="display:flex;justify-content:space-between;font-size:13px;"><span>Diskon / Promo</span><span>- ${Number(diskon).toLocaleString('id-ID')}</span></div>` : "";
   document.getElementById("strukBox").innerHTML = `<div class="strukBox"><div style="text-align:center;">${logoTokoNow ? `<img src="${logoTokoNow}" style="max-width:80px;max-height:80px;border-radius:8px;"><br>` : ''}<b style="font-size:18px;">${namaTokoNow.toUpperCase()}</b><br><small>${headerTokoNow || ''}</small><br><small>${alamatTokoNow || ''}</small><br><small>Powered by RAYSHA ID</small><br><small>${tgl} • ${mejaNama} • ${metode}</small></div><hr style="border-top:1px dashed #000;">${isi}<hr style="border-top:1px dashed #000;">${diskonHtml}<div style="display:flex;justify-content:space-between;"><b>TOTAL</b><b>Rp ${total.toLocaleString('id-ID')}</b></div><div style="text-align:center;margin-top:10px;"><small>${footerTokoNow || 'Terima kasih sudah mampir! 🙏'}</small></div><button onclick="window.print()" style="margin-top:10px;background:#000;color:white;box-shadow:none;">🖨️ PRINT / SAVE PDF</button><button onclick="document.getElementById('strukBox').innerHTML=''" style="margin-top:8px;background:#eee;color:#000;box-shadow:none;">TUTUP STRUK</button></div>`;
   window.scrollTo(0,0);
 }
@@ -352,6 +371,8 @@ async function cekToko(){
   document.getElementById("listMejaToko").innerHTML = htmlJ;
   const menu = await api("/rest/v1/menu?toko_id=eq." + t.id + "&order=nama_menu.asc");
   menuAllCache = menu;
+  const promo = await api("/rest/v1/promo?toko_id=eq." + t.id + "&aktif=eq.true&order=created_at.desc");
+  promoList = Array.isArray(promo) ? promo : [];
   let html = "<p style='color:#d4af37;margin:14px 0 4px;'>🍽️ MENU - TAP BUAT TAMBAH</p>";
   const menipisList = menu.filter(m=>Number(m.stok)>0 && Number(m.stok)<=5);
   const habisList = menu.filter(m=>Number(m.stok)<=0);
@@ -365,7 +386,7 @@ async function cekToko(){
   renderKeranjang(); renderBill();
 }
 async function pilihMeja(id, nomor, el){
-  mejaTerpilih = id; namaMejaTerpilih = nomor; keranjang = []; diskonAktif = 0;
+  mejaTerpilih = id; namaMejaTerpilih = nomor; keranjang = []; diskonAktif = 0; promoTerpilihId = "";
   document.querySelectorAll(".mejaChip").forEach(c=>c.classList.remove("aktif")); if(el) el.classList.add("aktif");
   const o = orderPerMeja[id];
   orderAktifId = o ? o.id : null; totalAktif = o ? Number(o.total) : 0;
@@ -378,15 +399,16 @@ async function renderBill(){
   if(!o){ document.getElementById("billAktifBox").innerHTML = `<div class="billBox"><small>${namaMejaTerpilih} belum ada bill. Silahkan PESAN.</small></div>`; return; }
   const det = await api("/rest/v1/order_detail?order_id=eq." + o.id);
   const menuAll = await api("/rest/v1/menu?toko_id=eq." + tokoIdNow);
-  const gabung = {};
-  det.forEach(d=>{ if(!gabung[d.menu_id]) gabung[d.menu_id] = { jumlah: 0, subtotal: 0 }; gabung[d.menu_id].jumlah += d.jumlah; gabung[d.menu_id].subtotal += Number(d.subtotal); });
+  const gabung = {}; const qtyPerMenu = {};
+  det.forEach(d=>{ if(!gabung[d.menu_id]) gabung[d.menu_id] = { jumlah: 0, subtotal: 0 }; gabung[d.menu_id].jumlah += d.jumlah; gabung[d.menu_id].subtotal += Number(d.subtotal); qtyPerMenu[d.menu_id] = (qtyPerMenu[d.menu_id]||0) + d.jumlah; });
   let totalHitung = 0; Object.values(gabung).forEach(g=> totalHitung += g.subtotal);
-  let totalSetelahDiskon = Math.max(0, totalHitung - diskonAktif);
+  const promoHitung = hitungDiskonPromo(totalHitung, qtyPerMenu);
+  let totalSetelahDiskon = Math.max(0, totalHitung - diskonAktif - promoHitung.diskon);
   let optMeja = `<option value="">-- Pindah ke meja Kosong --</option>`;
   listMejaAll.forEach(m=>{ if(m.id!==mejaTerpilih && m.status==='Kosong') optMeja += `<option value="${m.id}">${m.nomor_meja}</option>`; });
   let html = `<div class="billBox"><b>🧾 BILL ${namaMejaTerpilih} - Rp ${totalHitung.toLocaleString('id-ID')}</b><br><small>[-] kurang 1 • [X] hapus • [SPLIT] pisah bayar 1 item</small><br><br>`;
   for(const mid in gabung){ const m = menuAll.find(x=>x.id===mid); const g = gabung[mid]; const nm = m ? m.nama_menu : 'Menu'; html += `<div class="cartItem"><span>${nm} x ${g.jumlah}</span><span>Rp ${g.subtotal.toLocaleString('id-ID')} <button class="miniBtn" onclick="kurangItem('${mid}')">-</button><button class="miniBtn miniDel" onclick="hapusItem('${mid}','${nm}')">X</button><button class="miniBtn btnSplit" onclick="splitItem('${mid}','${nm}')">SPLIT</button></span></div>`; }
-  html += `<hr><div class="cartItem"><span>Subtotal</span><b>Rp ${totalHitung.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Diskon Rp</span><b>- Rp ${diskonAktif.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>TOTAL BAYAR</span><b>Rp ${totalSetelahDiskon.toLocaleString('id-ID')}</b></div><input id="inputDiskon" type="number" placeholder="Diskon Rp, contoh: 5000 (tanpa titik)" value="${diskonAktif||''}"><button onclick="terapkanDiskon(${totalHitung})" style="background:#111;color:#ffe97a;box-shadow:none;border:1px solid #d4af37;">🎁 TERAPKAN DISKON</button><hr><select id="metodeBayar" onchange="tampilkanInfoBayar()"><option>Cash</option><option>QRIS</option><option>Transfer</option></select><div id="infoBayarBox"></div><button onclick="bayar()">💰 BAYAR Rp ${totalSetelahDiskon.toLocaleString('id-ID')} & KOSONGIN MEJA</button><select id="pindahKe">${optMeja}</select><button class="btnPindah" onclick="pindahMeja()">🔀 PINDAH MEJA</button><button class="btnBatal" onclick="batalkanBill()">❌ BATALKAN BILL / CANCEL MEJA</button></div>`;
+  html += `<hr><div class="cartItem"><span>Subtotal</span><b>Rp ${totalHitung.toLocaleString('id-ID')}</b></div><select onchange="promoTerpilihId=this.value;renderBill();">${opsiPromoHtml()}</select><div class="cartItem"><span>🎁 Promo ${promoHitung.nama||''}${promoHitung.gratis ? ' (Free x ' + promoHitung.gratis + ')' : ''}</span><b style="color:#7aff8a;">- Rp ${promoHitung.diskon.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Diskon Manual Rp</span><b>- Rp ${diskonAktif.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>TOTAL BAYAR</span><b>Rp ${totalSetelahDiskon.toLocaleString('id-ID')}</b></div><input id="inputDiskon" type="number" placeholder="Diskon Rp, contoh: 5000 (tanpa titik)" value="${diskonAktif||''}"><button onclick="terapkanDiskon(${totalHitung})" style="background:#111;color:#ffe97a;box-shadow:none;border:1px solid #d4af37;">🎁 TERAPKAN DISKON MANUAL</button><hr><select id="metodeBayar" onchange="tampilkanInfoBayar()"><option>Cash</option><option>QRIS</option><option>Transfer</option></select><div id="infoBayarBox"></div><button onclick="bayar()">💰 BAYAR Rp ${totalSetelahDiskon.toLocaleString('id-ID')} & KOSONGIN MEJA</button><select id="pindahKe">${optMeja}</select><button class="btnPindah" onclick="pindahMeja()">🔀 PINDAH MEJA</button><button class="btnBatal" onclick="batalkanBill()">❌ BATALKAN BILL / CANCEL MEJA</button></div>`;
   document.getElementById("billAktifBox").innerHTML = html;
 }
 function terapkanDiskon(totalHitung){
@@ -424,11 +446,11 @@ async function splitItem(menuId, nama){
     await api("/rest/v1/meja?id=eq." + mejaTerpilih, { method: "PATCH", body: JSON.stringify({ status: "Kosong" }) });
     await tampilkanStruk(orderBaru[0].id, subSplit, metode, namaMejaTerpilih + " (SPLIT)", 0);
     alert("✅ SPLIT TERAKHIR! Semua item udah kebayar, " + namaMejaTerpilih + " jadi Kosong.");
-    orderAktifId = null; diskonAktif = 0; cekToko();
+    orderAktifId = null; diskonAktif = 0; promoTerpilihId = ""; cekToko();
   } else {
     await tampilkanStruk(orderBaru[0].id, subSplit, metode, namaMejaTerpilih + " (SPLIT)", 0);
     alert("✅ SPLIT BERHASIL! " + nama + " x " + qty + " udah LUNAS Rp " + subSplit.toLocaleString('id-ID') + ". Sisa bill Rp " + totalSisa.toLocaleString('id-ID'));
-    diskonAktif = 0; cekToko();
+    diskonAktif = 0; promoTerpilihId = ""; cekToko();
   }
 }
 function tambahKeranjang(id, nama, harga){
@@ -437,13 +459,16 @@ function tambahKeranjang(id, nama, harga){
   const ada = keranjang.find(k=>k.id===id); if(ada){ if(m && ada.jumlah >= Number(m.stok)){ alert("⛔ Stok " + nama + " tinggal " + m.stok); return; } ada.jumlah++; } else { keranjang.push({id, nama, harga, jumlah:1}); } renderKeranjang();
 }
 function renderKeranjang(){
-  let total = 0; let html = "<div class='cartBox'><b>🛒 " + (isQRMode ? "PESANAN KAMU - " + namaMejaTerpilih : "TAMBAH PESANAN BARU") + "</b><br><br>";
+  let total = 0; const qtyPerMenu = {};
+  let html = "<div class='cartBox'><b>🛒 " + (isQRMode ? "PESANAN KAMU - " + namaMejaTerpilih : "TAMBAH PESANAN BARU") + "</b><br><br>";
   if(keranjang.length==0){ html += "<small>Belum ada menu baru.</small>"; }
-  keranjang.forEach(k=>{ const sub = k.harga*k.jumlah; total+=sub; html += `<div class="cartItem"><span>${k.nama} x ${k.jumlah}</span><span>Rp ${sub.toLocaleString('id-ID')} <button class="miniBtn miniDel" onclick="kurangKeranjang('${k.id}')">-</button></span></div>`; });
+  keranjang.forEach(k=>{ const sub = k.harga*k.jumlah; total+=sub; qtyPerMenu[k.id]=k.jumlah; html += `<div class="cartItem"><span>${k.nama} x ${k.jumlah}</span><span>Rp ${sub.toLocaleString('id-ID')} <button class="miniBtn miniDel" onclick="kurangKeranjang('${k.id}')">-</button></span></div>`; });
+  const promoHitung = hitungDiskonPromo(total, qtyPerMenu);
+  const totalBayar = Math.max(0, total - promoHitung.diskon);
   html += `<hr><div class="cartItem"><b>TOTAL BARU</b><b>Rp ${total.toLocaleString('id-ID')}</b></div>`;
   if(isQRMode){ html += `<button class="btnPesan" onclick="pesan(${total})">📱 KIRIM PESANAN KE KASIR - ${namaMejaTerpilih}</button>`; }
   else if(tipeUsaha==="resto"){ html += `<button class="btnPesan" onclick="pesan(${total})">${orderAktifId ? '➕ TAMBAH KE BILL ' + namaMejaTerpilih : '📝 PESAN - Meja Jadi Terisi'}</button>`; }
-  else { html += `<select id="metodeBayarCafe" onchange="tampilkanInfoBayar()"><option>Cash</option><option>QRIS</option><option>Transfer</option></select><div id="infoBayarCafeBox"></div><button onclick="bayarCafe(${total})">💰 BAYAR LANGSUNG - Rp ${total.toLocaleString('id-ID')}</button>`; }
+  else { html += `<select onchange="promoTerpilihId=this.value;renderKeranjang();">${opsiPromoHtml()}</select><div class="cartItem"><span>🎁 Promo ${promoHitung.nama||''}${promoHitung.gratis ? ' (Free x ' + promoHitung.gratis + ')' : ''}</span><b style="color:#7aff8a;">- Rp ${promoHitung.diskon.toLocaleString('id-ID')}</b></div><div class="cartItem"><b>TOTAL BAYAR</b><b>Rp ${totalBayar.toLocaleString('id-ID')}</b></div><select id="metodeBayarCafe" onchange="tampilkanInfoBayar()"><option>Cash</option><option>QRIS</option><option>Transfer</option></select><div id="infoBayarCafeBox"></div><button onclick="bayarCafe(${total})">💰 BAYAR LANGSUNG - Rp ${totalBayar.toLocaleString('id-ID')}</button>`; }
   html += `</div>`;
   document.getElementById("keranjangBox").innerHTML = html;
 }
@@ -473,28 +498,34 @@ async function pesan(totalBaru){
 async function bayar(){
   if(!orderAktifId){ alert("Belum ada bill!"); return; }
   const metode = document.getElementById("metodeBayar").value;
-  const totalKotor = await hitungUlangTotal(orderAktifId);
-  const diskon = diskonAktif || 0;
+  const det = await api("/rest/v1/order_detail?order_id=eq." + orderAktifId);
+  let totalKotor = 0; const qtyPerMenu = {};
+  det.forEach(d=>{ totalKotor += Number(d.subtotal); qtyPerMenu[d.menu_id] = (qtyPerMenu[d.menu_id]||0) + d.jumlah; });
+  const promoHitung = hitungDiskonPromo(totalKotor, qtyPerMenu);
+  const diskon = (diskonAktif || 0) + promoHitung.diskon;
   const totalBener = Math.max(0, totalKotor - diskon);
   const idBayar = orderAktifId; const mejaBayar = namaMejaTerpilih;
   await api("/rest/v1/orders?id=eq." + orderAktifId, { method: "PATCH", body: JSON.stringify({ status: "Selesai", metode_bayar: metode, total: totalBener }) });
   await api("/rest/v1/meja?id=eq." + mejaTerpilih, { method: "PATCH", body: JSON.stringify({ status: "Kosong" }) });
   await tampilkanStruk(idBayar, totalBener, metode, mejaBayar, diskon);
-  alert("✅ LUNAS! " + mejaBayar + " OTOMATIS KOSONG. Total Rp " + totalBener.toLocaleString('id-ID') + (diskon ? " (Diskon Rp " + diskon.toLocaleString('id-ID') + ")" : ""));
-  orderAktifId = null; totalAktif = 0; keranjang = []; diskonAktif = 0; cekToko();
+  alert("✅ LUNAS! " + mejaBayar + " OTOMATIS KOSONG. Total Rp " + totalBener.toLocaleString('id-ID') + (diskon ? " (Diskon/Promo Rp " + diskon.toLocaleString('id-ID') + ")" : ""));
+  orderAktifId = null; totalAktif = 0; keranjang = []; diskonAktif = 0; promoTerpilihId = ""; cekToko();
   document.getElementById("strukBox").scrollIntoView();
 }
-async function bayarCafe(total){
+async function bayarCafe(totalKotor){
   if(!mejaTerpilih){ alert("Pilih Meja dulu!"); return; }
   if(keranjang.length==0){ alert("Keranjang kosong!"); return; }
+  const qtyPerMenu = {}; keranjang.forEach(k=> qtyPerMenu[k.id]=k.jumlah);
+  const promoHitung = hitungDiskonPromo(totalKotor, qtyPerMenu);
+  const total = Math.max(0, totalKotor - promoHitung.diskon);
   const metode = document.getElementById("metodeBayarCafe") ? document.getElementById("metodeBayarCafe").value : "Cash";
   const order = await api("/rest/v1/orders", { method: "POST", headers: { "Prefer": "return=representation" }, body: JSON.stringify({ toko_id: tokoIdNow, meja_id: mejaTerpilih, metode_bayar: metode, total: total, status: "Selesai" }) });
   if(!order[0]){ alert("Gagal order"); return; }
   for(const k of keranjang){ await api("/rest/v1/order_detail", { method: "POST", body: JSON.stringify({ order_id: order[0].id, menu_id: k.id, jumlah: k.jumlah, harga: k.harga, subtotal: k.harga*k.jumlah }) }); }
   await api("/rest/v1/meja?id=eq." + mejaTerpilih, { method: "PATCH", body: JSON.stringify({ status: "Kosong" }) });
-  await tampilkanStruk(order[0].id, total, metode, namaMejaTerpilih, 0);
-  alert("✅ CAFE LUNAS! " + namaMejaTerpilih + " OTOMATIS KOSONG. Total Rp " + total.toLocaleString('id-ID'));
-  keranjang = []; cekToko();
+  await tampilkanStruk(order[0].id, total, metode, namaMejaTerpilih, promoHitung.diskon);
+  alert("✅ CAFE LUNAS! " + namaMejaTerpilih + " OTOMATIS KOSONG. Total Rp " + total.toLocaleString('id-ID') + (promoHitung.diskon ? " (Promo -Rp " + promoHitung.diskon.toLocaleString('id-ID') + ")" : ""));
+  keranjang = []; promoTerpilihId = ""; cekToko();
 }
 async function login(){
   document.getElementById("msg").innerText = "Lagi cek...";
