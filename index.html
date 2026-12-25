@@ -170,6 +170,12 @@ hr{border:none;border-top:1px solid #333;margin:20px 0;}
 <button onclick="tambahShift()">🗓️ SIMPAN JADWAL SHIFT</button>
 <p id="hasilShift" style="font-size:13px;color:#ffe97a;"></p>
 <div id="listShift" style="text-align:left;"></div>
+<hr>
+<h3 style="color:#d4af37;">💰 GAJI OTOMATIS - 6.3 (OWNER DOANG)</h3>
+<p style="font-size:12px;color:#aaa;text-align:left;">Pilih toko di 2.1 dulu. Gaji = Gaji Pokok / 26 x Hari Masuk bulan ini.</p>
+<label style="display:block;text-align:left;font-size:12px;color:#aaa;">Bulan Gaji</label>
+<input id="gajiBulan" type="month" onchange="loadGaji63()">
+<div id="listGaji" style="text-align:left;"></div>
 </div>
 </div>
 <script>
@@ -500,7 +506,7 @@ async function loadToko(){
 }
 async function loadSettingToko(){
   settingTokoId = document.getElementById("pilihTokoSetting").value;
-  if(!settingTokoId){ document.getElementById("setNama").value=""; document.getElementById("setLogo").value=""; document.getElementById("setAlamat").value=""; document.getElementById("setWarna").value="#d4af37"; document.getElementById("setHeader").value=""; document.getElementById("setFooter").value=""; document.getElementById("setQris").value=""; document.getElementById("setBankNama").value=""; document.getElementById("setBankNomor").value=""; document.getElementById("setBankPemilik").value=""; document.getElementById("previewQris54").innerHTML=""; document.getElementById("listMenu23").innerHTML=""; document.getElementById("listSupplier").innerHTML=""; document.getElementById("riwayatBeli").innerHTML=""; document.getElementById("riwayatBiaya").innerHTML=""; document.getElementById("listHP").innerHTML=""; document.getElementById("listKaryawan").innerHTML=""; document.getElementById("listAbsensiHariIni").innerHTML=""; document.getElementById("listShift").innerHTML=""; return; }
+  if(!settingTokoId){ document.getElementById("setNama").value=""; document.getElementById("setLogo").value=""; document.getElementById("setAlamat").value=""; document.getElementById("setWarna").value="#d4af37"; document.getElementById("setHeader").value=""; document.getElementById("setFooter").value=""; document.getElementById("setQris").value=""; document.getElementById("setBankNama").value=""; document.getElementById("setBankNomor").value=""; document.getElementById("setBankPemilik").value=""; document.getElementById("previewQris54").innerHTML=""; document.getElementById("listMenu23").innerHTML=""; document.getElementById("listSupplier").innerHTML=""; document.getElementById("riwayatBeli").innerHTML=""; document.getElementById("riwayatBiaya").innerHTML=""; document.getElementById("listHP").innerHTML=""; document.getElementById("listKaryawan").innerHTML=""; document.getElementById("listAbsensiHariIni").innerHTML=""; document.getElementById("listShift").innerHTML=""; document.getElementById("listGaji").innerHTML=""; return; }
   const data = await api("/rest/v1/toko?id=eq." + settingTokoId);
   if(data[0]){ document.getElementById("setNama").value = data[0].nama_toko || ""; document.getElementById("setLogo").value = data[0].logo_url || ""; document.getElementById("setAlamat").value = data[0].alamat || ""; document.getElementById("setWarna").value = data[0].warna_utama || "#d4af37"; document.getElementById("setHeader").value = data[0].header_struk || ""; document.getElementById("setFooter").value = data[0].footer_struk || ""; document.getElementById("setQris").value = data[0].qris_url || ""; document.getElementById("setBankNama").value = data[0].bank_nama || ""; document.getElementById("setBankNomor").value = data[0].bank_nomor || ""; document.getElementById("setBankPemilik").value = data[0].bank_pemilik || ""; document.getElementById("previewQris54").innerHTML = data[0].qris_url ? `<img src="${data[0].qris_url}" style="max-width:200px;border-radius:12px;">` : ""; }
   loadMenu23(); loadSupplier43(); loadBiaya51(); loadHP52(); loadKaryawan61();
@@ -694,6 +700,7 @@ async function loadKaryawan61(){
   const tglShift = document.getElementById("shiftTanggal");
   if(tglShift && !tglShift.value) tglShift.value = hariIni;
   loadShift62(kar);
+  loadGaji63(kar);
 }
 async function tambahKaryawan(){
   if(!settingTokoId){ alert("Pilih toko dulu di 2.1!"); return; }
@@ -770,6 +777,33 @@ async function hapusShift(id){
   await api("/rest/v1/jadwal_shift?id=eq." + id, { method: "DELETE" });
   document.getElementById("hasilShift").innerText = "✅ Jadwal dihapus!";
   loadKaryawan61();
+}
+async function loadGaji63(karCache){
+  if(!settingTokoId) return;
+  const box = document.getElementById("listGaji");
+  if(!box) return;
+  const inputBulan = document.getElementById("gajiBulan");
+  if(inputBulan && !inputBulan.value) inputBulan.value = new Date().toISOString().slice(0,7);
+  const bulan = inputBulan ? inputBulan.value : new Date().toISOString().slice(0,7);
+  const kar = karCache || await api("/rest/v1/karyawan?toko_id=eq." + settingTokoId + "&order=nama.asc");
+  if(!Array.isArray(kar) || !kar.length){ box.innerHTML = "<small style='color:#aaa;'>Belum ada karyawan.</small>"; return; }
+  const awal = bulan + "-01";
+  const thn = Number(bulan.slice(0,4)), bln = Number(bulan.slice(5,7));
+  const bulanDepan = bln===12 ? (thn+1) + "-01-01" : thn + "-" + String(bln+1).padStart(2,"0") + "-01";
+  const abs = await api("/rest/v1/absensi?toko_id=eq." + settingTokoId + "&tanggal=gte." + awal + "&tanggal=lt." + bulanDepan + "&order=tanggal.asc&limit=1000");
+  let html = `<p style="color:#d4af37;margin:10px 0 4px;">💰 GAJI BULAN ${bulan} - Pembagi 26</p>`;
+  let totalSemua = 0;
+  kar.forEach(k=>{
+    const hariMasuk = Array.isArray(abs) ? abs.filter(a=>a.karyawan_id===k.id).length : 0;
+    const gajiPokok = Number(k.gaji_pokok||0);
+    const perHari = Math.round(gajiPokok / 26);
+    const hariDihitung = Math.min(hariMasuk, 26);
+    const gajiBulanIni = Math.round(gajiPokok / 26 * hariDihitung);
+    totalSemua += gajiBulanIni;
+    html += `<div class="tokoItem"><b>💰 ${k.nama}</b><br><small>${k.jabatan||''}<br>Gaji Pokok: Rp ${gajiPokok.toLocaleString('id-ID')}/bulan<br>Per Hari ( /26 ): Rp ${perHari.toLocaleString('id-ID')}<br>Masuk: ${hariMasuk} hari</small><br><b style="color:#7aff8a;">GAJI BULAN INI: Rp ${gajiBulanIni.toLocaleString('id-ID')}</b></div>`;
+  });
+  html += `<div class="tokoItem"><b style="color:#ffe97a;">TOTAL GAJI SEMUA: Rp ${totalSemua.toLocaleString('id-ID')}</b></div>`;
+  box.innerHTML = html;
 }
 async function toggleLisensi(id, nilaiBaru){ await api("/rest/v1/toko?id=eq." + id, { method: "PATCH", body: JSON.stringify({ lisensi_aktif: nilaiBaru }) }); loadToko(); }
 </script>
