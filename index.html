@@ -317,10 +317,22 @@ async function loadLaporan(){
   const menuAll = await api("/rest/v1/menu?toko_id=eq." + tokoIdNow);
   let detAll = [];
   if(selesai.length){ const ids = selesai.map(o=>o.id).join(","); detAll = await api("/rest/v1/order_detail?order_id=in.(" + ids + ")&limit=2000"); }
+  const grossPerOrder = {};
+  detAll.forEach(d=>{ grossPerOrder[d.order_id] = (grossPerOrder[d.order_id]||0) + Number(d.subtotal); });
   function hitungPeriode(filterFn){
-    let r = { omzet:0, cash:0, qris:0, transfer:0, trx:0, modal:0, biaya:0 };
+    let r = { omzet:0, kotor:0, cash:0, qris:0, transfer:0, trx:0, modal:0, biaya:0, promoPerNama:{}, diskonManual:0, diskonLama:0 };
     const orderPeriode = selesai.filter(o=>filterFn(String(o.tanggal)));
-    orderPeriode.forEach(o=>{ r.omzet += Number(o.total); r.trx++; if(o.metode_bayar==='Cash') r.cash += Number(o.total); else if(o.metode_bayar==='QRIS') r.qris += Number(o.total); else if(o.metode_bayar==='Transfer') r.transfer += Number(o.total); });
+    orderPeriode.forEach(o=>{
+      const total = Number(o.total);
+      const diskonPromo = Number(o.diskon_promo||0);
+      const diskonManual = Number(o.diskon_manual||0);
+      const kotor = Number(o.total_kotor||0) > 0 ? Number(o.total_kotor) : Math.max(total + diskonPromo + diskonManual, grossPerOrder[o.id]||0);
+      r.omzet += total; r.kotor += kotor; r.trx++; r.diskonManual += diskonManual;
+      if(o.promo_nama && diskonPromo > 0) r.promoPerNama[o.promo_nama] = (r.promoPerNama[o.promo_nama]||0) + diskonPromo;
+      const lama = kotor - total - diskonPromo - diskonManual;
+      if(lama > 0) r.diskonLama += lama;
+      if(o.metode_bayar==='Cash') r.cash += total; else if(o.metode_bayar==='QRIS') r.qris += total; else if(o.metode_bayar==='Transfer') r.transfer += total;
+    });
     const idSet = new Set(orderPeriode.map(o=>o.id));
     detAll.forEach(d=>{ if(idSet.has(d.order_id)){ const m = menuAll.find(x=>x.id===d.menu_id); if(m) r.modal += Number(m.harga_modal||0) * d.jumlah; } });
     if(Array.isArray(biayaAll)) biayaAll.forEach(b=>{ if(filterFn(String(b.tanggal))) r.biaya += Number(b.jumlah); });
@@ -329,12 +341,19 @@ async function loadLaporan(){
     r.setorTunai = r.cash - r.biaya;
     return r;
   }
+  function rincianPromoHtml(r){
+    let h = `<div class="cartItem"><span>Penjualan Kotor</span><b>Rp ${r.kotor.toLocaleString('id-ID')}</b></div>`;
+    for(const nama in r.promoPerNama) h += `<div class="cartItem"><span>🎁 Promo ${nama}</span><b style="color:#7aff8a;">- Rp ${r.promoPerNama[nama].toLocaleString('id-ID')}</b></div>`;
+    if(r.diskonManual > 0) h += `<div class="cartItem"><span>🎁 Diskon Manual</span><b style="color:#7aff8a;">- Rp ${r.diskonManual.toLocaleString('id-ID')}</b></div>`;
+    if(r.diskonLama > 0) h += `<div class="cartItem"><span>🎁 Diskon/Promo lama</span><b style="color:#7aff8a;">- Rp ${r.diskonLama.toLocaleString('id-ID')}</b></div>`;
+    return h;
+  }
   const harian = hitungPeriode(t=>t.slice(0,10)===laporanTanggal);
   const bulanan = hitungPeriode(t=>t.slice(0,7)===laporanBulan);
   const hitung = {}; detAll.forEach(d=>{ hitung[d.menu_id] = (hitung[d.menu_id]||0) + d.jumlah; });
   let best = "-", maxId = null, maxQty = 0; for(const k in hitung){ if(hitung[k]>maxQty){ maxQty=hitung[k]; maxId=k; } }
   if(maxId){ const m = menuAll.find(x=>x.id===maxId); if(m) best = m.nama_menu + " x " + maxQty; }
-  document.getElementById("laporanBox").innerHTML = `<div class="laporanBox"><b>📊 LAPORAN - 5.3 HARIAN / BULANAN</b><br><br><label style="font-size:12px;color:#aaa;">Tanggal Laporan Harian</label><input type="date" value="${laporanTanggal}" onchange="ubahTanggalLaporan(this.value)"><div class="cartItem"><span>Omzet ${laporanTanggal}</span><b style="color:#4da6ff;">Rp ${harian.omzet.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>💵 Cash</span><b>Rp ${harian.cash.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>📱 QRIS</span><b>Rp ${harian.qris.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>🏦 Transfer</span><b>Rp ${harian.transfer.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Modal</span><b style="color:#ff8888;">- Rp ${harian.modal.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>💰 LABA KOTOR</span><b>Rp ${harian.labaKotor.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Biaya Operasional</span><b style="color:#ff8888;">- Rp ${harian.biaya.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>💰💰 LABA BERSIH</span><b style="color:#7aff8a;">Rp ${harian.labaBersih.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Transaksi</span><b>${harian.trx}x</b></div><hr><div class="cartItem"><span>💵💵 SETOR TUNAI KE OWNER</span><b style="color:#ffe97a;font-size:16px;">Rp ${harian.setorTunai.toLocaleString('id-ID')}</b></div><small style="color:#aaa;">Setor Tunai = Cash - Biaya hari itu. QRIS + Transfer langsung masuk rekening owner, ga disetor fisik.</small><hr><label style="font-size:12px;color:#aaa;">Bulan Laporan Bulanan</label><input type="month" value="${laporanBulan}" onchange="ubahBulanLaporan(this.value)"><div class="cartItem"><span>Omzet ${laporanBulan}</span><b style="color:#4da6ff;">Rp ${bulanan.omzet.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>💵 Cash Sebulan</span><b>Rp ${bulanan.cash.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>📱 QRIS Sebulan</span><b>Rp ${bulanan.qris.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>🏦 Transfer Sebulan</span><b>Rp ${bulanan.transfer.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Modal Sebulan</span><b>- Rp ${bulanan.modal.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Biaya Sebulan</span><b>- Rp ${bulanan.biaya.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>💰💰 LABA BERSIH SEBULAN</span><b style="color:#7aff8a;">Rp ${bulanan.labaBersih.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Transaksi Sebulan</span><b>${bulanan.trx}x</b></div><hr><div class="cartItem"><span>🔴 Hutang Belum Lunas</span><b style="color:#ff8888;">Rp ${hutangBelum.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>🟢 Piutang Belum Lunas</span><b style="color:#7aff8a;">Rp ${piutangBelum.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Paling Laku</span><b>${best}</b></div></div>`;
+  document.getElementById("laporanBox").innerHTML = `<div class="laporanBox"><b>📊 LAPORAN - 5.3 HARIAN / BULANAN</b><br><br><label style="font-size:12px;color:#aaa;">Tanggal Laporan Harian</label><input type="date" value="${laporanTanggal}" onchange="ubahTanggalLaporan(this.value)">${rincianPromoHtml(harian)}<div class="cartItem"><span>Omzet Bersih ${laporanTanggal}</span><b style="color:#4da6ff;">Rp ${harian.omzet.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>💵 Cash</span><b>Rp ${harian.cash.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>📱 QRIS</span><b>Rp ${harian.qris.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>🏦 Transfer</span><b>Rp ${harian.transfer.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Modal</span><b style="color:#ff8888;">- Rp ${harian.modal.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>💰 LABA KOTOR</span><b>Rp ${harian.labaKotor.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Biaya Operasional</span><b style="color:#ff8888;">- Rp ${harian.biaya.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>💰💰 LABA BERSIH</span><b style="color:#7aff8a;">Rp ${harian.labaBersih.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Transaksi</span><b>${harian.trx}x</b></div><hr><div class="cartItem"><span>💵💵 SETOR TUNAI KE OWNER</span><b style="color:#ffe97a;font-size:16px;">Rp ${harian.setorTunai.toLocaleString('id-ID')}</b></div><small style="color:#aaa;">Setor Tunai = Cash - Biaya hari itu. QRIS + Transfer langsung masuk rekening owner, ga disetor fisik.</small><hr><label style="font-size:12px;color:#aaa;">Bulan Laporan Bulanan</label><input type="month" value="${laporanBulan}" onchange="ubahBulanLaporan(this.value)">${rincianPromoHtml(bulanan)}<div class="cartItem"><span>Omzet Bersih ${laporanBulan}</span><b style="color:#4da6ff;">Rp ${bulanan.omzet.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>💵 Cash Sebulan</span><b>Rp ${bulanan.cash.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>📱 QRIS Sebulan</span><b>Rp ${bulanan.qris.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>🏦 Transfer Sebulan</span><b>Rp ${bulanan.transfer.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Modal Sebulan</span><b>- Rp ${bulanan.modal.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Biaya Sebulan</span><b>- Rp ${bulanan.biaya.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>💰💰 LABA BERSIH SEBULAN</span><b style="color:#7aff8a;">Rp ${bulanan.labaBersih.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Transaksi Sebulan</span><b>${bulanan.trx}x</b></div><hr><div class="cartItem"><span>🔴 Hutang Belum Lunas</span><b style="color:#ff8888;">Rp ${hutangBelum.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>🟢 Piutang Belum Lunas</span><b style="color:#7aff8a;">Rp ${piutangBelum.toLocaleString('id-ID')}</b></div><div class="cartItem"><span>Paling Laku</span><b>${best}</b></div></div>`;
 }
 function tampilkanQR(){
   if(!mejaTerpilih){ alert("Pilih Meja dulu!"); return; }
@@ -429,7 +448,7 @@ async function splitItem(menuId, nama){
   const subSplit = hargaSatuan * qty;
   const metode = document.getElementById("metodeBayar") ? document.getElementById("metodeBayar").value : "Cash";
   if(!confirm("SPLIT: " + nama + " x " + qty + " = Rp " + subSplit.toLocaleString('id-ID') + " dibayar pisah (" + metode + ") ? Sisa bill tetep di " + namaMejaTerpilih)) return;
-  const orderBaru = await api("/rest/v1/orders", { method: "POST", headers: { "Prefer": "return=representation" }, body: JSON.stringify({ toko_id: tokoIdNow, meja_id: mejaTerpilih, metode_bayar: metode, total: subSplit, status: "Selesai" }) });
+  const orderBaru = await api("/rest/v1/orders", { method: "POST", headers: { "Prefer": "return=representation" }, body: JSON.stringify({ toko_id: tokoIdNow, meja_id: mejaTerpilih, metode_bayar: metode, total: subSplit, total_kotor: subSplit, status: "Selesai" }) });
   if(!orderBaru[0]){ alert("Gagal split"); return; }
   await api("/rest/v1/order_detail", { method: "POST", body: JSON.stringify({ order_id: orderBaru[0].id, menu_id: menuId, jumlah: qty, harga: hargaSatuan, subtotal: subSplit }) });
   let sisaQty = qty;
@@ -505,7 +524,7 @@ async function bayar(){
   const diskon = (diskonAktif || 0) + promoHitung.diskon;
   const totalBener = Math.max(0, totalKotor - diskon);
   const idBayar = orderAktifId; const mejaBayar = namaMejaTerpilih;
-  await api("/rest/v1/orders?id=eq." + orderAktifId, { method: "PATCH", body: JSON.stringify({ status: "Selesai", metode_bayar: metode, total: totalBener }) });
+  await api("/rest/v1/orders?id=eq." + orderAktifId, { method: "PATCH", body: JSON.stringify({ status: "Selesai", metode_bayar: metode, total: totalBener, total_kotor: totalKotor, promo_nama: promoHitung.diskon > 0 ? promoHitung.nama : null, diskon_promo: promoHitung.diskon, diskon_manual: diskonAktif || 0 }) });
   await api("/rest/v1/meja?id=eq." + mejaTerpilih, { method: "PATCH", body: JSON.stringify({ status: "Kosong" }) });
   await tampilkanStruk(idBayar, totalBener, metode, mejaBayar, diskon);
   alert("✅ LUNAS! " + mejaBayar + " OTOMATIS KOSONG. Total Rp " + totalBener.toLocaleString('id-ID') + (diskon ? " (Diskon/Promo Rp " + diskon.toLocaleString('id-ID') + ")" : ""));
@@ -519,7 +538,7 @@ async function bayarCafe(totalKotor){
   const promoHitung = hitungDiskonPromo(totalKotor, qtyPerMenu);
   const total = Math.max(0, totalKotor - promoHitung.diskon);
   const metode = document.getElementById("metodeBayarCafe") ? document.getElementById("metodeBayarCafe").value : "Cash";
-  const order = await api("/rest/v1/orders", { method: "POST", headers: { "Prefer": "return=representation" }, body: JSON.stringify({ toko_id: tokoIdNow, meja_id: mejaTerpilih, metode_bayar: metode, total: total, status: "Selesai" }) });
+  const order = await api("/rest/v1/orders", { method: "POST", headers: { "Prefer": "return=representation" }, body: JSON.stringify({ toko_id: tokoIdNow, meja_id: mejaTerpilih, metode_bayar: metode, total: total, total_kotor: totalKotor, promo_nama: promoHitung.diskon > 0 ? promoHitung.nama : null, diskon_promo: promoHitung.diskon, diskon_manual: 0, status: "Selesai" }) });
   if(!order[0]){ alert("Gagal order"); return; }
   for(const k of keranjang){ await api("/rest/v1/order_detail", { method: "POST", body: JSON.stringify({ order_id: order[0].id, menu_id: k.id, jumlah: k.jumlah, harga: k.harga, subtotal: k.harga*k.jumlah }) }); }
   await api("/rest/v1/meja?id=eq." + mejaTerpilih, { method: "PATCH", body: JSON.stringify({ status: "Kosong" }) });
