@@ -511,3 +511,23 @@ setInterval(function(){
   if(msg)msg.innerText=msg.innerText.replace(' - 9.8','');
 },800);
 </script>
+<script>
+// SEMBUNYIIN TOMBOL SUPER ADMIN BUAT OWNER + JUDUL TEMA
+setInterval(function(){
+  const msg=document.getElementById('msg');
+  const owner=msg&&msg.innerText.includes('MODE OWNER');
+  if(owner){
+    document.querySelectorAll('button').forEach(function(b){
+      const t=b.innerText;
+      if(t.includes('LISENSI')||t.includes('OWNER -'))b.style.display='none';
+    });
+  }
+  let ketemu=0;
+  document.querySelectorAll('h1,h2,h3').forEach(function(el){
+    if(el.innerText.includes('SETTING TOKO')){
+      ketemu++;
+      if(ketemu===2)el.innerText='🎨 WARNA TEMA';
+    }
+  });
+},800);
+</script>
