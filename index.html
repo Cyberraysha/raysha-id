@@ -531,3 +531,36 @@ setInterval(function(){
   });
 },800);
 </script>
+<script>
+// LABEL KOLOM SETTING
+function kasihLabel(el,teks){
+  if(!el||el.dataset.label)return;
+  el.dataset.label='1';
+  const d=document.createElement('div');
+  d.innerText=teks;
+  d.style.cssText='text-align:left;font-size:13px;opacity:.75;margin:10px 0 4px';
+  el.parentNode.insertBefore(d,el);
+}
+setInterval(function(){
+  const sel=document.getElementById('pilihTokoSetting');
+  if(sel){
+    const semua=[...document.querySelectorAll('input,textarea')];
+    const i=semua.indexOf(sel);
+    const sesudah=semua.slice(i+1);
+    kasihLabel(sesudah[0],'Nama Toko');
+    kasihLabel(sesudah[1],'Link Logo');
+    kasihLabel(sesudah[2],'Alamat');
+  }
+  document.querySelectorAll('h1,h2,h3').forEach(function(el){
+    const t=el.innerText;
+    let n=el.nextElementSibling,inputs=[];
+    while(n&&inputs.length<2){
+      if(n.matches&&n.matches('input'))inputs.push(n);
+      if(n.querySelectorAll)n.querySelectorAll('input').forEach(function(x){inputs.push(x)});
+      n=n.nextElementSibling;
+    }
+    if(t.includes('PIN OWNER'))kasihLabel(inputs[0],'PIN Owner baru');
+    if(t.includes('PAJAK')){kasihLabel(inputs[0],'Pajak (%)');kasihLabel(inputs[1],'Service (%)');}
+  });
+},800);
+</script>
