@@ -492,3 +492,22 @@ api=async function(p,o={}){
  try{return await r.json()}catch(e){return[]}
 };
 </script>
+<script>
+// BERSIH-BERSIH TAMPILAN OWNER
+let b2done=false;
+setInterval(function(){
+  const msg=document.getElementById('msg');
+  const owner=msg&&msg.innerText.includes('MODE OWNER');
+  if(owner){
+    document.getElementById('loginBox').style.display='none';
+    const lt=document.getElementById('listToko');
+    if(lt&&!b2done){b2done=true;lt.style.display='block';if(typeof loadToko==='function')loadToko();}
+  }
+  document.querySelectorAll('h1,h2,h3').forEach(function(el){
+    el.childNodes.forEach(function(n){
+      if(n.nodeType===3)n.textContent=n.textContent.replace(/\s*-\s*\d+\.\d+\s*/g,'').replace(/\s+\d+\.\d+\s*$/,'');
+    });
+  });
+  if(msg)msg.innerText=msg.innerText.replace(' - 9.8','');
+},800);
+</script>
