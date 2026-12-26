@@ -610,3 +610,18 @@ setInterval(function(){
   });
 },800);
 </script>
+<script>
+// TANGKEP ERROR BIKIN TOKO
+(function(){
+  const f=window.fetch;
+  window.fetch=async function(u,o){
+    const r=await f(u,o);
+    try{
+      if(String(u).includes('/toko')&&o&&o.method=='POST'&&!r.ok){
+        alert('ERROR '+r.status+': '+(await r.clone().text()));
+      }
+    }catch(e){}
+    return r;
+  };
+})();
+</script>
