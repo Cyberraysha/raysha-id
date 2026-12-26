@@ -858,3 +858,28 @@ setInterval(function(){
 },200);
 })();
 </script>
+<script>
+// Bersihin nomor versi sesuai Bible, tanpa ubah kode di atas
+(function(){
+  var daftar = [
+    'LAPORAN TERKUNCI - 8.1','LAPORAN - 5.3',
+    'DOWNLOAD EXCEL HARIAN - 5.5','REKAP PER KASIR - 8.3',
+    'DOWNLOAD EXCEL BULANAN - 5.5','RIWAYAT TRANSAKSI - 9.2',
+    'VOID - 9.5','TUTUP KASIR / CLOSING SHIFT - 9.4',
+    '-- WAJIB Pilih Kasir Dulu - 8.4 --','SIMPAN 2.2'
+  ];
+  function bersih(){
+    var jalan = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var n;
+    while(n = jalan.nextNode()){
+      daftar.forEach(function(t){
+        if(n.nodeValue.indexOf(t) > -1){
+          n.nodeValue = n.nodeValue.replace(t, t.replace(/\s*-?\s*\d+\.\d+\s*(--)?$/,'$1').replace('SIMPAN','SIMPAN'));
+        }
+      });
+    }
+  }
+  bersih();
+  new MutationObserver(bersih).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
