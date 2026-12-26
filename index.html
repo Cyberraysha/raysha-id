@@ -594,3 +594,19 @@ setInterval(function(){
   if(em)em.placeholder='Email';
 },800);
 </script>
+<script>
+// LABEL TITIK DUA, LOLOS DARI SCRIPT 5
+setInterval(function(){
+  [['setNama','Nama Toko :'],['setLogo','Link Logo :'],['setAlamat','Alamat :']]
+  .forEach(function(p){
+    const el=document.getElementById(p[0]);
+    if(el&&!el.dataset.label3){
+      el.dataset.label3='1';
+      const d=document.createElement('div');
+      d.innerText=p[1];
+      d.style.cssText='text-align:left;font-size:13px;opacity:.75;margin:10px 0 4px';
+      el.parentNode.insertBefore(d,el);
+    }
+  });
+},800);
+</script>
