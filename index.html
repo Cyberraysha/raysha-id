@@ -582,3 +582,15 @@ setInterval(function(){
   }
 },800);
 </script>
+<script>
+// BERSIHIN LABEL NYASAR + PLACEHOLDER EMAIL
+setInterval(function(){
+  document.querySelectorAll('div').forEach(function(d){
+    const n=d.nextElementSibling;
+    if(['Nama Toko','Link Logo','Alamat'].includes(d.innerText)
+      &&(!n||n.offsetParent===null))d.remove();
+  });
+  const em=document.getElementById('email');
+  if(em)em.placeholder='Email';
+},800);
+</script>
