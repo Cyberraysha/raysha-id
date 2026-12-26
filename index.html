@@ -230,3 +230,40 @@ async function togglePromo72(id,v){await api("/rest/v1/promo?id=eq."+id,{method:
 async function hapusPromo72(id,nama){if(!confirm("Hapus promo "+nama+"?"))return;await api("/rest/v1/promo?id=eq."+id,{method:"DELETE"});loadPromo72()}
 async function toggleLisensi(id,v){await api("/rest/v1/toko?id=eq."+id,{method:"PATCH",body:JSON.stringify({lisensi_aktif:v})});loadToko()}
 </script></body></html>
+<script>
+async function loadTutupKasir94(){
+ if(typeof isQRMode!=="undefined"&&isQRMode)return;
+ if(typeof tokoIdNow==="undefined"||!tokoIdNow)return;
+ let box=document.getElementById("tutupKasirBox");
+ if(!box){
+  box=document.createElement("div");box.id="tutupKasirBox";
+  const r=document.getElementById("riwayatBox");
+  if(r&&r.parentNode)r.parentNode.insertBefore(box,r.nextSibling);else return;
+ }
+ const data=await api("/rest/v1/orders?toko_id=eq."+tokoIdNow+"&status=eq.Selesai&order=tanggal.desc&limit=1000");
+ const hari=hariIniWIB();
+ const trx=(Array.isArray(data)?data:[]).filter(o=>tglWIB(o.tanggal)===hari);
+ const per={};
+ trx.forEach(o=>{
+  const k=o.kasir_nama||"Tanpa Nama";
+  if(!per[k])per[k]={n:0,total:0,cash:0,qris:0,transfer:0};
+  per[k].n++;per[k].total+=Number(o.total||0);
+  if(o.metode_bayar==="Cash")per[k].cash+=Number(o.total||0);
+  else if(o.metode_bayar==="QRIS")per[k].qris+=Number(o.total||0);
+  else if(o.metode_bayar==="Transfer")per[k].transfer+=Number(o.total||0);
+ });
+ let html='<div class="riwayatBox"><b>🧾 TUTUP KASIR / CLOSING SHIFT - 9.4</b><br><small style="color:#aaa">'+hari+' • Rekap setor per kasir hari ini</small><br><br>';
+ const nama=Object.keys(per);
+ if(!nama.length)html+="<small>Belum ada transaksi selesai hari ini.</small>";
+ nama.forEach(k=>{
+  const d=per[k];
+  html+='<div class="cartItem"><span>👤 <b>'+k+'</b> • '+d.n+' trx</span><b>Rp '+rp(d.total)+'</b></div>'
+  +'<small>💵 Cash Rp '+rp(d.cash)+' • 📱 QRIS Rp '+rp(d.qris)+' • 🏦 Transfer Rp '+rp(d.transfer)+'</small><br>'
+  +'<div class="cartItem"><span>➡️ SETOR TUNAI '+k+'</span><b style="color:#7aff8a">Rp '+rp(d.cash)+'</b></div><hr>';
+ });
+ html+="</div>";
+ if(box.innerHTML!==html)box.innerHTML=html;
+}
+setInterval(loadTutupKasir94,5000);
+setTimeout(loadTutupKasir94,1500);
+</script>
