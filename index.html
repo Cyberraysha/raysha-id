@@ -374,3 +374,55 @@ function tempel96(){
 }
 setInterval(tempel96,1000);
 </script>
+<script>
+async function loadMeja97(){
+ const box=document.getElementById("listMeja97");
+ if(!box)return;
+ if(typeof settingTokoId==="undefined"||!settingTokoId){box.innerHTML="<small>Pilih toko dulu di 2.1</small>";return}
+ const meja=await api("/rest/v1/meja?toko_id=eq."+settingTokoId+"&order=nomor_meja.asc");
+ let h=Array.isArray(meja)&&meja.length?"":"<small>Belum ada meja.</small>";
+ if(Array.isArray(meja))meja.forEach(m=>{
+  h+='<div class="tokoItem"><b>🪑 '+m.nomor_meja+'</b><br><small>Status: '+m.status+'</small><br>'
+  +'<button class="miniBtn" onclick="editMeja97(\''+m.id+'\',\''+m.nomor_meja+'\')">EDIT NAMA</button>'
+  +'<button class="miniBtn miniDel" onclick="hapusMeja97(\''+m.id+'\',\''+m.nomor_meja+'\',\''+m.status+'\')">HAPUS</button></div>';
+ });
+ if(box.innerHTML!==h)box.innerHTML=h;
+}
+async function tambahMeja97(){
+ if(!settingTokoId)return alert("Pilih toko dulu di 2.1!");
+ const nama=document.getElementById("mejaNama97").value.trim();
+ if(!nama)return alert("Isi nama meja dulu! Contoh: Meja 06");
+ const r=await api("/rest/v1/meja",{method:"POST",body:JSON.stringify({toko_id:settingTokoId,nomor_meja:nama,status:"Kosong"})});
+ if(r&&r.error)return alert("Gagal: "+r.error.message);
+ document.getElementById("mejaNama97").value="";
+ alert("✅ "+nama+" ditambah!");
+ loadMeja97();
+}
+async function editMeja97(id,lama){
+ const baru=prompt("Nama meja baru:",lama);
+ if(baru===null||!baru.trim())return;
+ await api("/rest/v1/meja?id=eq."+id,{method:"PATCH",body:JSON.stringify({nomor_meja:baru.trim()})});
+ alert("✅ Meja jadi "+baru.trim());
+ loadMeja97();
+}
+async function hapusMeja97(id,nama,status){
+ if(status==="Terisi")return alert("⛔ "+nama+" lagi Terisi, ga bisa dihapus!");
+ if(!confirm("Hapus "+nama+"?"))return;
+ await api("/rest/v1/meja?id=eq."+id,{method:"DELETE"});
+ alert("✅ "+nama+" dihapus.");
+ loadMeja97();
+}
+function tempel97(){
+ if(document.getElementById("boxMeja97"))return;
+ const patokan=document.getElementById("hasilMenu23");
+ if(!patokan)return;
+ const div=document.createElement("div");
+ div.id="boxMeja97";
+ div.innerHTML='<hr><h3 style="color:#d4af37">🪑 SETTING MEJA - 9.7</h3><div id="listMeja97"></div>'
+ +'<input id="mejaNama97" placeholder="Nama Meja Baru, contoh: Meja 06">'
+ +'<button onclick="tambahMeja97()">➕ TAMBAH MEJA</button>';
+ patokan.parentNode.insertBefore(div,patokan.nextSibling);
+ loadMeja97();
+}
+setInterval(function(){tempel97();loadMeja97()},3000);
+</script>
