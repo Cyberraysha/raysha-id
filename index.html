@@ -625,3 +625,14 @@ setInterval(function(){
   };
 })();
 </script>
+<script>
+// SEMBUNYIIN LABEL NYASAR
+setInterval(function(){
+  document.querySelectorAll('div').forEach(function(d){
+    if(/^(Nama Toko|Link Logo|Alamat) :$/.test(d.innerText.trim())){
+      const el=d.nextElementSibling;
+      d.style.display=(el&&el.offsetParent)?'block':'none';
+    }
+  });
+},800);
+</script>
