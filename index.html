@@ -473,3 +473,22 @@ login=async function(){
  }
 };
 </script>
+<script>
+// SEC-1 token login dipake api()
+let tokenLogin=localStorage.getItem("raysha_token")||"";
+const fetchAsli=window.fetch;
+window.fetch=async function(...a){
+ const r=await fetchAsli(...a);
+ try{
+  if(String(a[0]).includes("/auth/v1/token")){
+   const d=await r.clone().json();
+   if(d.access_token){tokenLogin=d.access_token;localStorage.setItem("raysha_token",tokenLogin)}
+  }
+ }catch(e){}
+ return r;
+};
+api=async function(p,o={}){
+ const r=await fetchAsli(URL+p,{...o,headers:{apikey:KEY,Authorization:"Bearer "+(tokenLogin||KEY),"Content-Type":"application/json",...(o.headers||{})}});
+ try{return await r.json()}catch(e){return[]}
+};
+</script>
