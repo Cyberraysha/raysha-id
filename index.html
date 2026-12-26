@@ -636,3 +636,14 @@ setInterval(function(){
   });
 },800);
 </script>
+<script>
+// BUNUH LABEL DI ATAS TANGGAL
+setInterval(function(){
+  document.querySelectorAll('div,label').forEach(function(d){
+    const el=d.nextElementSibling;
+    if(d.innerText.trim()=='Nama Toko'&&el&&el.type=='date'){
+      d.style.display='none';
+    }
+  });
+},800);
+</script>
