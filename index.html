@@ -647,3 +647,64 @@ setInterval(function(){
   });
 },800);
 </script>
+<script>
+// TAB OWNER SIMPLE
+(function(){
+let aktif='Toko';
+const peta=[
+['SETTING TOKO','Toko'],['SETTING MEJA','Toko'],
+['SETTING MENU','Menu'],['PROMO','Menu'],
+['SUPPLIER','Stok'],['BELI STOK','Stok'],['RIWAYAT BELI','Stok'],['STOK OPNAME','Stok'],['RIWAYAT OPNAME','Stok'],
+['BIAYA OPERASIONAL','Keuangan'],['RIWAYAT BIAYA','Keuangan'],['HUTANG','Keuangan'],['QRIS','Keuangan'],
+['KARYAWAN','Karyawan'],['ABSENSI HARI INI','Karyawan'],['JADWAL SHIFT','Karyawan'],['JADWAL KE DEPAN','Karyawan'],['GAJI OTOMATIS','Karyawan'],
+['PIN OWNER','Setting'],['PAJAK','Setting']
+];
+function grupDari(teks){
+  for(const p of peta){ if(teks.includes(p[0])) return p[1]; }
+  return null;
+}
+function kartu(el){
+  let n=el;
+  while(n.parentElement && n.parentElement!==document.body){
+    const induk=n.parentElement;
+    const judul=[...induk.querySelectorAll('h1,h2,h3,h4')]
+      .filter(h=>grupDari(h.innerText.trim().toUpperCase()));
+    if(judul.length>1) break;
+    n=induk;
+  }
+  return n;
+}
+setInterval(function(){
+  if(!document.getElementById('pilihTokoSetting')) return;
+  const judul=[...document.querySelectorAll('h1,h2,h3,h4')]
+    .filter(h=>grupDari(h.innerText.trim().toUpperCase()));
+  if(!judul.length) return;
+  const kartuList=[];
+  judul.forEach(function(h){
+    const k=kartu(h), g=grupDari(h.innerText.trim().toUpperCase());
+    if(!kartuList.find(x=>x.k===k)) kartuList.push({k:k,g:g});
+  });
+  let bar=document.getElementById('tabOwner');
+  if(!bar){
+    bar=document.createElement('div');
+    bar.id='tabOwner';
+    bar.style.cssText='position:sticky;top:0;z-index:99;display:flex;gap:6px;overflow-x:auto;padding:10px 4px;background:#fff';
+    ['Toko','Menu','Stok','Keuangan','Karyawan','Setting'].forEach(function(nama){
+      const b=document.createElement('button');
+      b.innerText=nama; b.dataset.tab=nama;
+      b.style.cssText='flex:1;padding:10px 6px;border-radius:10px;border:1px solid #ddd;font-weight:bold;white-space:nowrap';
+      b.onclick=function(){ aktif=nama; };
+      bar.appendChild(b);
+    });
+    kartuList[0].k.parentNode.insertBefore(bar,kartuList[0].k);
+  }
+  [...bar.children].forEach(function(b){
+    b.style.background=b.dataset.tab===aktif?'#f5b301':'#f3f3f3';
+    b.style.color=b.dataset.tab===aktif?'#000':'#555';
+  });
+  kartuList.forEach(function(x){
+    x.k.style.display=x.g===aktif?'':'none';
+  });
+},800);
+})();
+</script>
