@@ -267,3 +267,42 @@ async function loadTutupKasir94(){
 setInterval(loadTutupKasir94,5000);
 setTimeout(loadTutupKasir94,1500);
 </script>
+<script>
+async function void95(id){
+ if(!cekKasir84())return;
+ const o=(typeof riwayatCache!=="undefined"?riwayatCache:[]).find(x=>x.id===id);
+ if(pinOwnerNow){
+  const pin=prompt("🔐 VOID khusus Owner. Masukin PIN Owner:");
+  if(pin===null)return;
+  if(pin.trim()!==String(pinOwnerNow))return alert("❌ PIN SALAH! Void batal.");
+ }
+ const alasan=prompt("Alasan void/refund transaksi Rp "+rp(o?o.total:0)+" ini apa?");
+ if(alasan===null)return;
+ if(!alasan.trim())return alert("❌ Alasan void wajib diisi.");
+ if(!confirm("Yakin VOID transaksi ini?\nStok balik, transaksi ilang dari Laporan, Riwayat, dan Tutup Kasir."))return;
+ const det=await api("/rest/v1/order_detail?order_id=eq."+id);
+ if(Array.isArray(det))for(const d of det)await kembalikanStok(d.menu_id,d.jumlah);
+ await api("/rest/v1/orders?id=eq."+id,{method:"PATCH",body:JSON.stringify({
+  status:"Void",
+  void_reason:alasan.trim(),
+  void_by:kasirNamaNow||"",
+  void_at:new Date().toISOString()
+ })});
+ alert("✅ TRANSAKSI DI-VOID. Stok udah balik.");
+ cekToko();
+}
+function tempelTombolVoid95(){
+ if(typeof isQRMode!=="undefined"&&isQRMode)return;
+ document.querySelectorAll('#riwayatBox button[onclick^="cetakUlang92"]').forEach(btn=>{
+  if(btn.parentNode.querySelector(".btnVoid95"))return;
+  const m=btn.getAttribute("onclick").match(/cetakUlang92\('([^']+)'\)/);
+  if(!m)return;
+  const b=document.createElement("button");
+  b.className="miniBtn miniDel btnVoid95";
+  b.textContent="↩️ VOID - 9.5";
+  b.onclick=function(){void95(m[1])};
+  btn.parentNode.appendChild(b);
+ });
+}
+setInterval(tempelTombolVoid95,1000);
+</script>
