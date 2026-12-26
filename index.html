@@ -306,3 +306,71 @@ function tempelTombolVoid95(){
 }
 setInterval(tempelTombolVoid95,1000);
 </script>
+<script>
+let kategoriAktif96="SEMUA";
+function filterKategori96(k){
+ kategoriAktif96=k;
+ document.querySelectorAll("#filterKategori96 button").forEach(b=>{
+  b.style.background=b.dataset.kat===k?"#d4af37":"#111";
+  b.style.color=b.dataset.kat===k?"#000":"#ffe97a";
+ });
+ document.querySelectorAll("#listMenuToko .menuItem").forEach(el=>{
+  el.style.display=(k==="SEMUA"||el.dataset.kategori96===k)?"flex":"none";
+ });
+}
+async function editFoto96(id,nama){
+ const m=await api("/rest/v1/menu?id=eq."+id);
+ const lama=m[0]&&m[0].foto_url?m[0].foto_url:"";
+ const url=prompt("Link foto "+nama+" (kosongin buat hapus foto):",lama);
+ if(url===null)return;
+ await api("/rest/v1/menu?id=eq."+id,{method:"PATCH",body:JSON.stringify({foto_url:url.trim()||null})});
+ alert("✅ Foto "+nama+" tersimpan!");
+ if(typeof loadMenu23==="function")loadMenu23();
+}
+function tempel96(){
+ document.querySelectorAll("#listMenu23 button[onclick^='editMenu23']").forEach(btn=>{
+  if(btn.parentNode.querySelector(".btnFoto96"))return;
+  const m=btn.getAttribute("onclick").match(/editMenu23\('([^']+)','([^']*)'/);
+  if(!m)return;
+  const b=document.createElement("button");
+  b.className="miniBtn btnFoto96";b.textContent="📷 FOTO - 9.6";
+  b.onclick=function(){editFoto96(m[1],m[2])};
+  btn.parentNode.appendChild(b);
+ });
+ const box=document.getElementById("listMenuToko");
+ if(!box||typeof menuAllCache==="undefined"||!menuAllCache.length)return;
+ const kats=["SEMUA",...new Set(menuAllCache.map(m=>m.kategori||"Umum"))];
+ let bar=document.getElementById("filterKategori96");
+ if(!bar){
+  bar=document.createElement("div");bar.id="filterKategori96";
+  bar.style.cssText="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0";
+  box.parentNode.insertBefore(bar,box);
+ }
+ const sig=kats.join("|");
+ if(bar.dataset.sig!==sig){
+  bar.dataset.sig=sig;bar.innerHTML="";
+  kats.forEach(k=>{
+   const b=document.createElement("button");
+   b.className="miniBtn";b.dataset.kat=k;b.textContent=k;
+   b.style.cssText="border:1px solid #d4af37;background:"+(k===kategoriAktif96?"#d4af37":"#111")+";color:"+(k===kategoriAktif96?"#000":"#ffe97a");
+   b.onclick=function(){filterKategori96(k)};
+   bar.appendChild(b);
+  });
+ }
+ document.querySelectorAll("#listMenuToko .menuItem").forEach(el=>{
+  const oc=el.getAttribute("onclick")||"";
+  const mm=oc.match(/tambahKeranjang\('([^']+)'/);
+  const menu=mm?menuAllCache.find(x=>x.id===mm[1]):null;
+  if(!menu)return;
+  el.dataset.kategori96=menu.kategori||"Umum";
+  if(menu.foto_url&&!el.querySelector(".fotoMenu96")){
+   const img=document.createElement("img");
+   img.className="fotoMenu96";img.src=menu.foto_url;
+   img.style.cssText="width:54px;height:54px;object-fit:cover;border-radius:10px;margin-right:10px;border:1px solid #d4af37";
+   el.insertBefore(img,el.firstChild);
+  }
+  el.style.display=(kategoriAktif96==="SEMUA"||el.dataset.kategori96===kategoriAktif96)?"flex":"none";
+ });
+}
+setInterval(tempel96,1000);
+</script>
