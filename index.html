@@ -564,3 +564,21 @@ setInterval(function(){
   });
 },800);
 </script>
+<script>
+// BENERIN LABEL NYASAR
+setInterval(function(){
+  document.querySelectorAll('div').forEach(function(d){
+    const n=d.nextElementSibling;
+    if(n&&n.placeholder&&(n.placeholder.includes('Email Super')||n.placeholder==='Password')
+      &&(d.innerText==='Nama Toko'||d.innerText==='Link Logo'))d.remove();
+  });
+  const sel=document.getElementById('pilihTokoSetting');
+  if(sel){
+    const sesudah=[...document.querySelectorAll('input,textarea')]
+      .filter(function(el){return sel.compareDocumentPosition(el)&4;});
+    kasihLabel(sesudah[0],'Nama Toko');
+    kasihLabel(sesudah[1],'Link Logo');
+    kasihLabel(sesudah[2],'Alamat');
+  }
+},800);
+</script>
