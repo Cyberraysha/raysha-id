@@ -708,3 +708,78 @@ setInterval(function(){
 },800);
 })();
 </script>
+<script>
+// TAB OWNER V2 - judul bukan h1/h2/h3
+(function(){
+let aktif2='Toko';
+const peta2=[
+['SETTING TOKO','Toko'],['SETTING MEJA','Toko'],
+['SETTING MENU','Menu'],['PROMO','Menu'],
+['SUPPLIER','Stok'],['BELI STOK','Stok'],['RIWAYAT BELI','Stok'],['STOK OPNAME','Stok'],['RIWAYAT OPNAME','Stok'],
+['BIAYA OPERASIONAL','Keuangan'],['RIWAYAT BIAYA','Keuangan'],['HUTANG','Keuangan'],['QRIS','Keuangan'],
+['KARYAWAN','Karyawan'],['ABSENSI HARI INI','Karyawan'],['JADWAL SHIFT','Karyawan'],['JADWAL KE DEPAN','Karyawan'],['GAJI OTOMATIS','Karyawan'],
+['PIN OWNER','Setting'],['PAJAK','Setting']
+];
+function bersih(t){return (t||'').toUpperCase().replace(/[^A-Z\/ ]/g,' ').replace(/\s+/g,' ').trim();}
+function grup2(t){
+  t=bersih(t);
+  for(const p of peta2){ if(t===p[0]||t.startsWith(p[0]+' ')) return p[1]; }
+  return null;
+}
+function cariJudul(){
+  return [...document.querySelectorAll('h1,h2,h3,h4,div,span,p,b,strong')]
+  .filter(function(el){
+    if(el.children.length>1) return false;
+    if(el.querySelector('input,select,textarea,button')) return false;
+    const t=bersih(el.innerText);
+    return t.length>2 && t.length<45 && grup2(t);
+  })
+  .filter(function(el,i,arr){
+    return !arr.some(function(x){return x!==el && el.contains(x);});
+  });
+}
+function kartu2(el,judul){
+  let n=el;
+  while(n.parentElement && n.parentElement!==document.body){
+    const induk=n.parentElement;
+    const isi=judul.filter(function(h){return induk.contains(h);});
+    if(isi.length>1) break;
+    n=induk;
+  }
+  return n;
+}
+setInterval(function(){
+  const pilih=document.getElementById('pilihTokoSetting');
+  if(!pilih) return;
+  const judul=cariJudul();
+  if(!judul.length) return;
+  const list=[];
+  judul.forEach(function(h){
+    const k=kartu2(h,judul), g=grup2(h.innerText);
+    if(!list.find(x=>x.k===k)) list.push({k:k,g:g});
+  });
+  // form Setting Toko judulnya ilang, tandain dari dropdown Pilih Toko
+  const kPilih=kartu2(pilih,judul);
+  if(!list.find(x=>x.k===kPilih)) list.unshift({k:kPilih,g:'Toko'});
+  let bar=document.getElementById('tabOwner');
+  if(bar && !bar.dataset.v2){
+    bar.dataset.v2='1';
+    bar.style.setProperty('display','grid','important');
+    bar.style.setProperty('grid-template-columns','repeat(3,1fr)','important');
+    bar.style.setProperty('background','#111','important');
+    [...bar.children].forEach(function(b){
+      b.style.setProperty('font-size','14px','important');
+      b.addEventListener('click',function(){ aktif2=b.dataset.tab; });
+    });
+  }
+  if(bar) [...bar.children].forEach(function(b){
+    const on=b.dataset.tab===aktif2;
+    b.style.setProperty('background',on?'#f5b301':'#222','important');
+    b.style.setProperty('color',on?'#000':'#fff','important');
+  });
+  list.forEach(function(x){
+    x.k.style.setProperty('display',x.g===aktif2?'':'none','important');
+  });
+},300);
+})();
+</script>
