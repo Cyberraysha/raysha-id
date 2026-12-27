@@ -927,3 +927,29 @@ setInterval(function(){
   });
 })();
 </script>
+<script>
+// PATCH PR-STRUK 3: salinan struk, nongol abis splash lewat
+(function(){
+  var _cetak3 = cetakStruk;
+  cetakStruk = function(t){
+    if(!window.__dariSimpenan){
+      try{ localStorage.setItem('strukSimpenan', JSON.stringify({waktu:Date.now(), data:t})); }catch(e){}
+    }
+    _cetak3(t);
+  };
+  var coba = 0;
+  var timer = setInterval(function(){
+    coba++;
+    if(coba > 15){ clearInterval(timer); return; }
+    var s = localStorage.getItem('strukSimpenan');
+    if(!s) return;
+    var obj = JSON.parse(s);
+    if(Date.now() - obj.waktu > 60000){ localStorage.removeItem('strukSimpenan'); clearInterval(timer); return; }
+    localStorage.removeItem('strukSimpenan');
+    clearInterval(timer);
+    window.__dariSimpenan = true;
+    cetakStruk(obj.data);
+    window.__dariSimpenan = false;
+  }, 1000);
+})();
+</script>
