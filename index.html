@@ -935,5 +935,36 @@ setInterval(function(){
   }
 })();
 </script>
+<script>
+// STRUK TERAKHIR DARI DATABASE - tempel di paling bawah
+(function(){
+  var sudah=false, idStrukNow=null;
+  localStorage.removeItem('strukTerakhir');
+
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('button');
+    if(btn && btn.textContent.indexOf('TUTUP STRUK')>-1 && idStrukNow){
+      localStorage.setItem('strukDitutup_'+slugToko,idStrukNow);
+    }
+  },true);
+
+  var iv=setInterval(async function(){
+    if(sudah) return;
+    if(typeof tokoIdNow==='undefined' || !tokoIdNow) return;
+    if(typeof isQRMode!=='undefined' && isQRMode){sudah=true;clearInterval(iv);return;}
+    sudah=true; clearInterval(iv);
+    try{
+      var data=await api("/rest/v1/orders?toko_id=eq."+tokoIdNow+"&status=eq.Selesai&order=tanggal.desc&limit=1");
+      if(!Array.isArray(data)||!data.length) return;
+      var o=data[0];
+      idStrukNow=o.id;
+      if(localStorage.getItem('strukDitutup_'+slugToko)===o.id) return;
+      var mj=(typeof listMejaAll!=='undefined'?listMejaAll:[]).find(function(m){return m.id===o.meja_id});
+      var diskon=Number(o.diskon_promo||0)+Number(o.diskon_manual||0);
+      await tampilkanStruk(o.id,Number(o.total),o.metode_bayar||"-",mj?mj.nomor_meja:"-",diskon);
+    }catch(err){}
+  },500);
+})();
+</script>
 </body>
 </html>
