@@ -984,16 +984,16 @@ setInterval(function(){
 },300);
 </script>
 <script>
-// CEK PAJAK - script diagnosa sementara
-setTimeout(function(){
-  var info='pajakPersenNow = ';
-  try{ info+=pajakPersenNow; }catch(e){ info+='ERROR '+e.message; }
-  info+='\nservicePersenNow = ';
-  try{ info+=servicePersenNow; }catch(e){ info+='ERROR '+e.message; }
-  info+='\npajakHtm191 = ';
-  try{ info+=typeof pajakHtm191; }catch(e){ info+='ERROR '+e.message; }
-  alert(info);
-},3000);
+// PAJAK 10% V5 - script tambahan, tidak mengubah kode lama
+window.pajakHtml91=function(dasar){
+  try{
+    var x=hitungPajak91(dasar);
+    var h='';
+    if(x.service) h+='<div class="cartItem"><span>🧾 Service '+servicePersenNow+'%</span><b>Rp '+rp(x.service)+'</b></div>';
+    if(x.pajak) h+='<div class="cartItem"><span>🧾 Pajak '+pajakPersenNow+'%</span><b>Rp '+rp(x.pajak)+'</b></div>';
+    return h;
+  }catch(e){ return ''; }
+};
 </script>
 </body>
 </html>
