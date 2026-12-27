@@ -884,58 +884,6 @@ setInterval(function(){
 })();
 </script>
 <script>
-(function(){
-  var KEY='strukTerakhir';
-  var ditutup=false;
-
-  function box(){return document.getElementById('strukBox');}
-
-  function tampilkan(html){
-    var b=box(); if(!b) return;
-  var b=box(); if(!b) return;
-     document.body.appendChild(b);
- b.innerHTML=html;
-    b.innerHTML=html;
-    b.style.display='block';
-    b.style.position='fixed';
-    b.style.inset='0';
-    b.style.zIndex='2147483647';
-    b.style.background='#fff';
-    b.style.overflow='auto';
-  }
-
-  // simpan tiap struk muncul
-  setInterval(function(){
-    var b=box(); if(!b||ditutup) return;
-    if(b.innerHTML.indexOf('SAVE PDF')>-1 && b.offsetParent!==null){
-      localStorage.setItem(KEY,b.innerHTML);
-    }
-  },500);
-
-  // klik tombol tutup = hapus simpanan
-  document.addEventListener('click',function(e){
-    var btn=e.target.closest('button'); if(!btn) return;
-    var oc=btn.getAttribute('onclick')||'';
-    if(oc.indexOf('strukBox')>-1){
-      ditutup=true;
-      localStorage.removeItem(KEY);
-      var b=box(); if(b) b.style.display='none';
-    }
-  },true);
-
-  // habis reload, balikin struknya
-  var saved=localStorage.getItem(KEY);
-  if(saved){
-    var n=0;
-    var iv=setInterval(function(){
-      if(ditutup){clearInterval(iv);return;}
-      tampilkan(saved);
-      if(++n>100) clearInterval(iv);
-    },300);
-  }
-})();
-</script>
-<script>
 // STRUK TERAKHIR DARI DATABASE - tempel di paling bawah
 (function(){
   var sudah=false, idStrukNow=null;
