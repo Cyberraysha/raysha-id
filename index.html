@@ -905,44 +905,23 @@ setInterval(function(){
 },300);
 </script>
 <script>
-// PAJAK 10% FINAL - script tambahan, file lama tidak diubah
+// PAJAK 10% FINAL2 - cuma nampilin barisnya, total sudah termasuk pajak
 function tambahPajak(){
-  document.querySelectorAll('div').forEach(function(box){
-    var t=box.textContent;
-    if(t.indexOf('TOTAL BAYAR')===-1) return;
+  document.querySelectorAll('div').forEach(function(d){
+    var t=d.textContent;
     if(t.indexOf('Service')===-1) return;
-    if(t.indexOf('Pajak')!==-1) return;
-    // ambil box bill yang paling kecil, bukan pembungkus luarnya
-    var anakBill=false;
-    box.querySelectorAll('div').forEach(function(d){
-      if(d.textContent.indexOf('TOTAL BAYAR')!==-1) anakBill=true;
-    });
-    if(anakBill) return;
-
-    var baris=box.querySelectorAll('div');
-    var barisService=null, barisTotal=null;
-    baris.forEach(function(d){
-      if(d.children.length===0) return;
-      if(d.textContent.indexOf('Service')!==-1) barisService=d;
-      if(d.textContent.indexOf('TOTAL BAYAR')!==-1) barisTotal=d;
-    });
-    if(!barisService||!barisTotal) return;
-
-    var m=barisService.textContent.match(/Rp\s*([\d.]+)/);
+    if(t.indexOf('TOTAL BAYAR')!==-1) return;
+    if(t.indexOf('Subtotal')!==-1) return;
+    if(d.querySelector('div')) return;
+    if(d.nextElementSibling && d.nextElementSibling.textContent.indexOf('Pajak')!==-1) return;
+    var m=t.match(/Rp\s*([\d.]+)/);
     if(!m) return;
     var service=parseInt(m[1].replace(/\./g,''),10);
     var pajak=Math.round(service*2.1);
-
     var baru=document.createElement('div');
-    baru.className=barisService.className;
+    baru.className=d.className;
     baru.innerHTML='<span>🧾 Pajak 10%</span><b>Rp '+pajak.toLocaleString('id-ID')+'</b>';
-    barisService.after(baru);
-
-    var mt=barisTotal.textContent.match(/Rp\s*([\d.]+)/);
-    if(mt){
-      var total=parseInt(mt[1].replace(/\./g,''),10)+pajak;
-      barisTotal.innerHTML=barisTotal.innerHTML.replace(/Rp\s*[\d.]+/,'Rp '+total.toLocaleString('id-ID'));
-    }
+    d.after(baru);
   });
 }
 new MutationObserver(tambahPajak).observe(document.body,{childList:true,subtree:true});
