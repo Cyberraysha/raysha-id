@@ -815,6 +815,7 @@ function cariJudul3(){
 }
 setInterval(function(){
   if(!document.getElementById('pilihTokoSetting')) return;
+ if(location.search.indexOf('toko=')>-1) return;
   const judul=cariJudul3();
   if(judul.length<4) return;
   // cari wadah yang isinya paling banyak judul bagian
