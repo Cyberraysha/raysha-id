@@ -884,72 +884,51 @@ setInterval(function(){
 })();
 </script>
 <script>
-// PATCH PR-STRUK: struk tetep nongol abis bayar / cetak ulang
 (function(){
-  var _cetak = cetakStruk;
-  cetakStruk = function(t){
-    window.__strukDitutup = false;
-    _cetak(t);
-    [50,300,800].forEach(function(ms){
-      setTimeout(function(){
-        if(window.__strukDitutup) return;
-        var b = document.getElementById('strukBox');
-        b.style.setProperty('display','block','important');
-        b.scrollIntoView({behavior:'smooth'});
-      }, ms);
-    });
-  };
-  if(typeof tutupStruk === 'function'){
-    var _tutup = tutupStruk;
-    tutupStruk = function(){
-      window.__strukDitutup = true;
-      _tutup();
-      document.getElementById('strukBox').style.setProperty('display','none','important');
-    };
+  var KEY='strukTerakhir';
+  var ditutup=false;
+
+  function box(){return document.getElementById('strukBox');}
+
+  function tampilkan(html){
+    var b=box(); if(!b) return;
+    b.innerHTML=html;
+    b.style.display='block';
+    b.style.position='fixed';
+    b.style.inset='0';
+    b.style.zIndex='99999';
+    b.style.background='#fff';
+    b.style.overflow='auto';
   }
-})();
-</script>
-<script>
-// PATCH PR-STRUK 2: simpen struk sebelum reload, nongolin abis splash
-(function(){
-  var _cetak2 = cetakStruk;
-  cetakStruk = function(t){
-    try{ sessionStorage.setItem('strukTerakhir', JSON.stringify(t)); }catch(e){}
-    _cetak2(t);
-  };
-  window.addEventListener('load', function(){
-    setTimeout(function(){
-      var s = sessionStorage.getItem('strukTerakhir');
-      if(!s) return;
-      sessionStorage.removeItem('strukTerakhir');
-      cetakStruk(JSON.parse(s));
-    }, 1500);
-  });
-})();
-</script>
-<script>
-// PATCH PR-STRUK 3: salinan struk, nongol abis splash lewat
-(function(){
-  var _cetak3 = cetakStruk;
-  cetakStruk = function(t){
-    if(!window.__dariSimpenan){
-      try{ localStorage.setItem('strukSimpenan', JSON.stringify({waktu:Date.now(), data:t})); }catch(e){}
+
+  // simpan tiap struk muncul
+  setInterval(function(){
+    var b=box(); if(!b||ditutup) return;
+    if(b.innerHTML.indexOf('SAVE PDF')>-1 && b.offsetParent!==null){
+      localStorage.setItem(KEY,b.innerHTML);
     }
-    _cetak3(t);
-  };
-  var coba = 0;
-  var timer = setInterval(function(){
-    coba++;
-    if(coba > 15){ clearInterval(timer); return; }
-    var s = localStorage.getItem('strukSimpenan');
-    if(!s) return;
-    var obj = JSON.parse(s);
-    if(Date.now() - obj.waktu > 60000){ localStorage.removeItem('strukSimpenan'); clearInterval(timer); return; }
-    localStorage.removeItem('strukSimpenan');
-    clearInterval(timer);
-    window.__dariSimpenan = true;
-    cetakStruk(obj.data);
-    window.__dariSimpenan = false;
-  }, 1000);
+  },500);
+
+  // klik tombol tutup = hapus simpanan
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('button'); if(!btn) return;
+    var oc=btn.getAttribute('onclick')||'';
+    if(oc.indexOf('strukBox')>-1){
+      ditutup=true;
+      localStorage.removeItem(KEY);
+      var b=box(); if(b) b.style.display='none';
+    }
+  },true);
+
+  // habis reload, balikin struknya
+  var saved=localStorage.getItem(KEY);
+  if(saved){
+    var n=0;
+    var iv=setInterval(function(){
+      if(ditutup){clearInterval(iv);return;}
+      tampilkan(saved);
+      if(++n>10) clearInterval(iv);
+    },300);
+  }
 })();
 </script>
