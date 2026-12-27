@@ -851,7 +851,6 @@ setInterval(function(){
   let grupSkrg='Toko';
   [...wadah.children].forEach(function(anak){
     if(anak.id==='tabOwner') return;
-   if(anak.id==='strukBox'){ anak.style.removeProperty('display'); return; }
     const j=judul.find(function(h){return anak===h || anak.contains(h);});
     if(j) grupSkrg=grup3(j.innerText);
     anak.style.setProperty('display',grupSkrg===aktif3?'':'none','important');
