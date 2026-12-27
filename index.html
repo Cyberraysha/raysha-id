@@ -896,7 +896,7 @@ setInterval(function(){
     b.style.display='block';
     b.style.position='fixed';
     b.style.inset='0';
-    b.style.zIndex='99999';
+    b.style.zIndex='2147483647';
     b.style.background='#fff';
     b.style.overflow='auto';
   }
@@ -927,8 +927,10 @@ setInterval(function(){
     var iv=setInterval(function(){
       if(ditutup){clearInterval(iv);return;}
       tampilkan(saved);
-      if(++n>10) clearInterval(iv);
+      if(++n>100) clearInterval(iv);
     },300);
   }
 })();
 </script>
+</body>
+</html>
