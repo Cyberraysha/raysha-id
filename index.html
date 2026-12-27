@@ -892,6 +892,9 @@ setInterval(function(){
 
   function tampilkan(html){
     var b=box(); if(!b) return;
+  var b=box(); if(!b) return;
+     document.body.appendChild(b);
+ b.innerHTML=html;
     b.innerHTML=html;
     b.style.display='block';
     b.style.position='fixed';
