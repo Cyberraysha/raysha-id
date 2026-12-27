@@ -983,5 +983,17 @@ setInterval(function(){
   }catch(e){}
 },300);
 </script>
+<script>
+// CEK PAJAK - script diagnosa sementara
+setTimeout(function(){
+  var info='pajakPersenNow = ';
+  try{ info+=pajakPersenNow; }catch(e){ info+='ERROR '+e.message; }
+  info+='\nservicePersenNow = ';
+  try{ info+=servicePersenNow; }catch(e){ info+='ERROR '+e.message; }
+  info+='\npajakHtm191 = ';
+  try{ info+=typeof pajakHtm191; }catch(e){ info+='ERROR '+e.message; }
+  alert(info);
+},3000);
+</script>
 </body>
 </html>
