@@ -884,5 +884,25 @@ setInterval(function(){
   new MutationObserver(bersih).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+<script>
+// STRUK SETELAH BAYAR - script tambahan, tidak mengubah kode lama
+setInterval(function(){
+  var s=document.getElementById('strukBox');
+  if(!s) return;
+  if(!s.innerHTML || s.innerHTML.trim()==='') return;
+  var el=s;
+  while(el && el!==document.body){
+    if(el.style && el.style.display==='none'){
+      el.style.setProperty('display','block','important');
+    }
+    el=el.parentElement;
+  }
+  s.style.setProperty('display','block','important');
+  if(!s.dataset.udahScroll){
+    s.dataset.udahScroll='1';
+    s.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+},300);
+</script>
 </body>
 </html>
