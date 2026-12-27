@@ -975,5 +975,13 @@ setInterval(function(){
   baris.after(baru);
 },500);
 </script>
+<script>
+// PAJAK 10% V4 - script tambahan, tidak mengubah kode lama
+setInterval(function(){
+  try{
+    if(!Number(pajakPersenNow)) pajakPersenNow=10;
+  }catch(e){}
+},300);
+</script>
 </body>
 </html>
