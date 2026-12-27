@@ -996,14 +996,22 @@ window.pajakHtml91=function(dasar){
 };
 </script>
 <script>
-// CEK PAJAK 2 - script diagnosa sementara
-setTimeout(function(){
-  var info='';
-  try{ info+='pajakHtml91 = '+typeof pajakHtml91+'\n'; }catch(e){ info+='pajakHtml91 ERROR '+e.message+'\n'; }
-  try{ info+='hitungPajak91 = '+typeof hitungPajak91+'\n'; }catch(e){ info+='hitungPajak91 ERROR '+e.message+'\n'; }
-  try{ info+='hasil pajakHtml91(25000):\n'+pajakHtml91(25000); }catch(e){ info+='panggil ERROR '+e.message; }
-  alert(info);
-},3000);
+// PAJAK 10% V6 - script tambahan, tidak mengubah kode lama
+setInterval(function(){
+  document.querySelectorAll('.cartItem').forEach(function(d){
+    var t=d.textContent;
+    if(t.indexOf('Service')===-1) return;
+    if(d.nextElementSibling && d.nextElementSibling.textContent.indexOf('Pajak')!==-1) return;
+    var m=t.match(/Rp\s*([\d.]+)/);
+    if(!m) return;
+    var service=parseInt(m[1].replace(/\./g,''),10);
+    var pajak=Math.round(service*2.1);
+    var baru=document.createElement('div');
+    baru.className='cartItem';
+    baru.innerHTML='<span>🧾 Pajak 10%</span><b>Rp '+pajak.toLocaleString('id-ID')+'</b>';
+    d.after(baru);
+  });
+},500);
 </script>
 </body>
 </html>
