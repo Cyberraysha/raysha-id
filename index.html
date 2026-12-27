@@ -929,5 +929,30 @@ setInterval(function(){
   });
 },500);
 </script>
+<script>
+// PAJAK 10% V2 - script tambahan, tidak mengubah kode lama
+setInterval(function(){
+  document.querySelectorAll('div').forEach(function(d){
+    var t=d.textContent.trim();
+    if(t.indexOf('Service 5%')===-1) return;
+    if(t.length>40) return;
+    if(t.indexOf('Rp')===-1) return;
+    if(d.children.length>3) return;
+    if(d.dataset.pajakV2) return;
+    if(d.parentElement && d.parentElement.textContent.indexOf('Pajak 10%')!==-1) return;
+    var m=t.match(/Rp\s*([\d.]+)/);
+    if(!m) return;
+    var service=parseInt(m[1].replace(/\./g,''),10);
+    var pajak=Math.round(service*2.1);
+    var baris=d.cloneNode(true);
+    baris.removeAttribute('id');
+    baris.innerHTML=baris.innerHTML
+      .replace('Service 5%','Pajak 10%')
+      .replace(/Rp\s*[\d.]+/,'Rp '+pajak.toLocaleString('id-ID'));
+    d.after(baris);
+    d.dataset.pajakV2='1';
+  });
+},500);
+</script>
 </body>
 </html>
