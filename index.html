@@ -995,5 +995,15 @@ window.pajakHtml91=function(dasar){
   }catch(e){ return ''; }
 };
 </script>
+<script>
+// CEK PAJAK 2 - script diagnosa sementara
+setTimeout(function(){
+  var info='';
+  try{ info+='pajakHtml91 = '+typeof pajakHtml91+'\n'; }catch(e){ info+='pajakHtml91 ERROR '+e.message+'\n'; }
+  try{ info+='hitungPajak91 = '+typeof hitungPajak91+'\n'; }catch(e){ info+='hitungPajak91 ERROR '+e.message+'\n'; }
+  try{ info+='hasil pajakHtml91(25000):\n'+pajakHtml91(25000); }catch(e){ info+='panggil ERROR '+e.message; }
+  alert(info);
+},3000);
+</script>
 </body>
 </html>
