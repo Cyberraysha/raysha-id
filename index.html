@@ -909,3 +909,21 @@ setInterval(function(){
   }
 })();
 </script>
+<script>
+// PATCH PR-STRUK 2: simpen struk sebelum reload, nongolin abis splash
+(function(){
+  var _cetak2 = cetakStruk;
+  cetakStruk = function(t){
+    try{ sessionStorage.setItem('strukTerakhir', JSON.stringify(t)); }catch(e){}
+    _cetak2(t);
+  };
+  window.addEventListener('load', function(){
+    setTimeout(function(){
+      var s = sessionStorage.getItem('strukTerakhir');
+      if(!s) return;
+      sessionStorage.removeItem('strukTerakhir');
+      cetakStruk(JSON.parse(s));
+    }, 1500);
+  });
+})();
+</script>
