@@ -883,3 +883,29 @@ setInterval(function(){
   new MutationObserver(bersih).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+<script>
+// PATCH PR-STRUK: struk tetep nongol abis bayar / cetak ulang
+(function(){
+  var _cetak = cetakStruk;
+  cetakStruk = function(t){
+    window.__strukDitutup = false;
+    _cetak(t);
+    [50,300,800].forEach(function(ms){
+      setTimeout(function(){
+        if(window.__strukDitutup) return;
+        var b = document.getElementById('strukBox');
+        b.style.setProperty('display','block','important');
+        b.scrollIntoView({behavior:'smooth'});
+      }, ms);
+    });
+  };
+  if(typeof tutupStruk === 'function'){
+    var _tutup = tutupStruk;
+    tutupStruk = function(){
+      window.__strukDitutup = true;
+      _tutup();
+      document.getElementById('strukBox').style.setProperty('display','none','important');
+    };
+  }
+})();
+</script>
