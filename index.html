@@ -608,3 +608,59 @@ setInterval(rapihinLogin,500);
 })();
 </script>
 <!-- AKHIR RAPihin LOGIN -->
+<!-- LISENSI + SESI + LOGOUT - blok tambahan -->
+<script>
+(function(){
+window.toggleLisensi=async function(id,v){
+ var r=await api("/rest/v1/toko?id=eq."+id,{
+  method:"PATCH",
+  headers:{"Prefer":"return=representation"},
+  body:JSON.stringify({lisensi_aktif:v})
+ });
+ if(!Array.isArray(r)||!r.length||r[0].lisensi_aktif!==v){
+  alert("❌ Lisensi gagal diubah. Jawaban Supabase: "+JSON.stringify(r));
+ }
+ loadToko();
+};
+function pasangLogout(){
+ var rumah=document.getElementById("buatToko");
+ if(!rumah||rumah.style.display!=="block")return;
+ var email=document.getElementById("email");
+ if(email&&email.value)sessionStorage.setItem("raysha_email",email.value.trim().toLowerCase());
+ if(document.getElementById("btnLogout"))return;
+ var b=document.createElement("button");
+ b.id="btnLogout";b.textContent="🚪 LOGOUT";
+ b.style.cssText="background:#111;color:#f88;border:1px solid #f88;box-shadow:none;margin:10px 0";
+ b.onclick=function(){
+  sessionStorage.removeItem("raysha_email");
+  location.reload();
+ };
+ var wadah=document.getElementById("wadahKamarOwner");
+ if(wadah)rumah.insertBefore(b,wadah);else rumah.appendChild(b);
+}
+setInterval(pasangLogout,700);
+setTimeout(async function(){
+ var email=sessionStorage.getItem("raysha_email");
+ if(!email)return;
+ if(new URLSearchParams(location.search).get("toko"))return;
+ var rumah=document.getElementById("buatToko");
+ if(!rumah||rumah.style.display==="block")return;
+ document.getElementById("email").value=email;
+ rumah.style.display="block";
+ var milik=await api("/rest/v1/toko?owner_email=eq."+encodeURIComponent(email)+"&order=nama_toko.asc");
+ if(Array.isArray(milik)&&milik.length){
+  ["namaToko","tipeToko","hasilLink","listToko"].forEach(function(id){
+   var el=document.getElementById(id);if(el)el.style.display="none";
+  });
+  document.querySelectorAll("#buatToko button[onclick='buatToko()']").forEach(function(x){x.style.display="none"});
+  var pilih=document.getElementById("pilihTokoSetting");
+  pilih.innerHTML=milik.map(function(t){return '<option value="'+t.id+'">'+t.nama_toko+'</option>'}).join("");
+  pilih.value=milik[0].id;
+  loadSettingToko();
+ }else{
+  loadToko();
+ }
+},900);
+})();
+</script>
+<!-- AKHIR LISENSI + SESI + LOGOUT -->
