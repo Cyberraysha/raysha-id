@@ -927,27 +927,24 @@ function tambahPajak(){
 new MutationObserver(tambahPajak).observe(document.body,{childList:true,subtree:true});
 tambahPajak();
 </script>
+</script>
 <script>
-// CEK BARIS SERVICE - diagnosa sementara
+// CEK2 BARIS SERVICE - diagnosa sementara
 var cekService=setInterval(function(){
   if(document.body.textContent.indexOf('TOTAL BAYAR')===-1) return;
   clearInterval(cekService);
-  var info='TOTAL BAYAR ketemu\n';
-  var ketemu=0;
+  var info='';
   document.querySelectorAll('*').forEach(function(e){
-    if(e.children.length>0) return;
-    if(e.textContent.indexOf('Service')===-1) return;
-    ketemu++;
-    var p=e.parentElement, gp=p?p.parentElement:null;
-    info+='---\n';
-    info+='elemen: '+e.tagName+'.'+e.className+'\n';
-    info+='isi: '+e.textContent+'\n';
-    info+='induk: '+(p?p.tagName+'.'+p.className:'-')+'\n';
-    info+='isi induk: '+(p?p.textContent:'-')+'\n';
-    info+='kakek: '+(gp?gp.tagName+'.'+gp.className:'-');
+    var t=e.textContent.trim();
+    if(t.indexOf('Service 5%')===-1) return;
+    if(t.length>80) return;
+    var p=e.parentElement;
+    info+='elemen: '+e.tagName+'.'+e.className+' anak:'+e.children.length+'\n';
+    info+='isi: ['+t+']\n';
+    info+='induk: '+(p?p.tagName+'.'+p.className:'-')+' anak:'+(p?p.children.length:0)+'\n';
+    info+='isi induk: ['+(p?p.textContent.trim().slice(0,120):'')+']\n---\n';
   });
-  info+='\ntotal elemen Service: '+ketemu;
-  alert(info);
+  alert(info||'GAK KETEMU Service 5%');
 },1000);
 </script>
 </body>
