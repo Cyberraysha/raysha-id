@@ -927,5 +927,28 @@ function tambahPajak(){
 new MutationObserver(tambahPajak).observe(document.body,{childList:true,subtree:true});
 tambahPajak();
 </script>
+<script>
+// CEK BARIS SERVICE - diagnosa sementara
+var cekService=setInterval(function(){
+  if(document.body.textContent.indexOf('TOTAL BAYAR')===-1) return;
+  clearInterval(cekService);
+  var info='TOTAL BAYAR ketemu\n';
+  var ketemu=0;
+  document.querySelectorAll('*').forEach(function(e){
+    if(e.children.length>0) return;
+    if(e.textContent.indexOf('Service')===-1) return;
+    ketemu++;
+    var p=e.parentElement, gp=p?p.parentElement:null;
+    info+='---\n';
+    info+='elemen: '+e.tagName+'.'+e.className+'\n';
+    info+='isi: '+e.textContent+'\n';
+    info+='induk: '+(p?p.tagName+'.'+p.className:'-')+'\n';
+    info+='isi induk: '+(p?p.textContent:'-')+'\n';
+    info+='kakek: '+(gp?gp.tagName+'.'+gp.className:'-');
+  });
+  info+='\ntotal elemen Service: '+ketemu;
+  alert(info);
+},1000);
+</script>
 </body>
 </html>
