@@ -530,3 +530,33 @@ setInterval(bikinKamar,1000);
 })();
 </script>
 <!-- AKHIR KAMAR OWNER -->
+<!-- LAPORAN KE OWNER - blok tambahan, hapus blok ini = balik seperti semula -->
+<script>
+(function(){
+var cabangTerakhir="";
+function pindahin(){
+ var kamar=document.querySelector('[data-kamar="💰 KEUANGAN"]');
+ var laporan=document.getElementById("laporanBox");
+ if(kamar&&laporan&&laporan.parentNode!==kamar){
+  var judul=document.createElement("h3");
+  judul.style.color="#d4af37";judul.textContent="📊 LAPORAN";
+  kamar.insertBefore(laporan,kamar.children[1]||null);
+  kamar.insertBefore(judul,kamar.children[1]||null);
+ }
+ var pilih=document.getElementById("pilihTokoSetting");
+ if(pilih&&pilih.value&&pilih.value!==cabangTerakhir){
+  cabangTerakhir=pilih.value;
+  setTimeout(function(){
+   try{
+    tokoIdNow=cabangTerakhir;
+    pinOwnerNow=document.getElementById("setPinOwner").value||"";
+    laporanTerbuka=true;
+    loadLaporan();
+   }catch(e){}
+  },900);
+ }
+}
+setInterval(pindahin,1000);
+})();
+</script>
+<!-- AKHIR LAPORAN KE OWNER -->
