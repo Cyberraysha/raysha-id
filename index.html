@@ -844,3 +844,64 @@ setInterval(pasangForm,800);
 })();
 </script>
 <!-- AKHIR ADMIN + BUAT AKUN OWNER -->
+<!-- BACKUP SEMUA DATA - blok tambahan -->
+<script>
+(function(){
+var ADMIN="fajarseptian518@gmail.com";
+var TABEL=["toko","menu","meja","orders","order_detail","supplier","pembelian_stok","stok_opname","biaya_operasional","hutang_piutang","karyawan","absensi","jadwal_shift","promo","tutup_kasir"];
+function emailLogin(){return (sessionStorage.getItem("raysha_email")||"").trim().toLowerCase()}
+function pasang(){
+ if(emailLogin()!==ADMIN)return;
+ var rumah=document.getElementById("buatToko");
+ if(!rumah||rumah.style.display!=="block")return;
+ if(document.getElementById("boxBackup"))return;
+ var box=document.createElement("div");
+ box.id="boxBackup";
+ box.innerHTML='<hr><h3 style="color:#d4af37">💾 BACKUP SEMUA DATA</h3>'
+  +'<p style="font-size:12px;color:#aaa">1 klik, semua tabel ke-download jadi 1 file. Simpen file-nya di luar HP ini.</p>'
+  +'<button id="btnBackup">💾 DOWNLOAD BACKUP</button>'
+  +'<p id="hasilBackup" style="font-size:13px"></p>';
+ var logout=document.getElementById("btnLogout");
+ if(logout)rumah.insertBefore(box,logout);else rumah.appendChild(box);
+ document.getElementById("btnBackup").onclick=backup;
+}
+async function ambilTabel(nama){
+ var semua=[],offset=0;
+ while(true){
+  var r=await api("/rest/v1/"+nama+"?select=*&limit=1000&offset="+offset);
+  if(!Array.isArray(r))throw new Error(nama+": "+JSON.stringify(r));
+  semua=semua.concat(r);
+  if(r.length<1000)break;
+  offset+=1000;
+ }
+ return semua;
+}
+async function backup(){
+ var btn=document.getElementById("btnBackup");
+ var hasil=document.getElementById("hasilBackup");
+ btn.disabled=true;btn.textContent="MEMPROSES...";
+ var data={app:"RAYSHA ID",dibuat:new Date().toISOString(),tabel:{}};
+ var ringkas=[];
+ try{
+  for(var i=0;i<TABEL.length;i++){
+   hasil.textContent="Mengambil "+TABEL[i]+" ("+(i+1)+"/"+TABEL.length+")...";
+   data.tabel[TABEL[i]]=await ambilTabel(TABEL[i]);
+   ringkas.push(TABEL[i]+": "+data.tabel[TABEL[i]].length);
+  }
+  var tgl=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Jakarta"});
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="backup-raysha-"+tgl+".json";
+  document.body.appendChild(a);a.click();a.remove();
+  hasil.innerHTML="✅ Backup ke-download.<br>"+ringkas.join("<br>");
+ }catch(e){
+  hasil.textContent="❌ Backup GAGAL, jangan dianggap aman: "+e.message;
+ }finally{
+  btn.disabled=false;btn.textContent="💾 DOWNLOAD BACKUP";
+ }
+}
+setInterval(pasang,800);
+})();
+</script>
+<!-- AKHIR BACKUP SEMUA DATA -->
