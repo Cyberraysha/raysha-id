@@ -929,22 +929,23 @@ tambahPajak();
 </script>
 </script>
 <script>
-// CEK2 BARIS SERVICE - diagnosa sementara
+// CEK3 BARIS SERVICE - diagnosa sementara
 var cekService=setInterval(function(){
   if(document.body.textContent.indexOf('TOTAL BAYAR')===-1) return;
   clearInterval(cekService);
   var info='';
   document.querySelectorAll('*').forEach(function(e){
     var t=e.textContent.trim();
-    if(t.indexOf('Service 5%')===-1) return;
-    if(t.length>80) return;
+    if(t.indexOf('Service')===-1) return;
+    if(t.length>60) return;
+    if(t.indexOf('Service (%)')!==-1) return;
     var p=e.parentElement;
     info+='elemen: '+e.tagName+'.'+e.className+' anak:'+e.children.length+'\n';
-    info+='isi: ['+t+']\n';
+    info+='isi: '+JSON.stringify(t)+'\n';
     info+='induk: '+(p?p.tagName+'.'+p.className:'-')+' anak:'+(p?p.children.length:0)+'\n';
-    info+='isi induk: ['+(p?p.textContent.trim().slice(0,120):'')+']\n---\n';
+    info+='isi induk: '+JSON.stringify(p?p.textContent.trim().slice(0,100):'')+'\n---\n';
   });
-  alert(info||'GAK KETEMU Service 5%');
+  alert(info||'GAK KETEMU Service sama sekali');
 },1000);
 </script>
 </body>
