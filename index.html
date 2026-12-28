@@ -473,3 +473,60 @@ login=async function(){
  }
 };
 </script>
+<!-- KAMAR OWNER - blok tambahan, hapus blok ini = balik seperti semula -->
+<style>
+.kamarOwner{border:1px solid #d4af37;border-radius:12px;margin:10px 0;padding:4px 12px;background:rgba(212,175,55,.05)}
+.kamarOwner summary{cursor:pointer;font-weight:bold;color:#d4af37;padding:12px 0;font-size:17px;list-style:none}
+.kamarOwner summary::-webkit-details-marker{display:none}
+</style>
+<script>
+(function(){
+var peta=[
+ ["DAFTAR TOKO","🏪 TOKO"],["SETTING TOKO","🏪 TOKO"],
+ ["SETTING MENU","🍽️ MENU & MEJA"],["SETTING MEJA","🍽️ MENU & MEJA"],
+ ["SUPPLIER","📦 STOK"],["STOK OPNAME","📦 STOK"],
+ ["BIAYA OPERASIONAL","💰 KEUANGAN"],["HUTANG","💰 KEUANGAN"],["QRIS","💰 KEUANGAN"],
+ ["KARYAWAN","👥 KARYAWAN"],["JADWAL SHIFT","👥 KARYAWAN"],["GAJI","👥 KARYAWAN"],
+ ["PROMO","🎁 PROMO"],
+ ["PIN OWNER","⚙️ SETTING"],["PAJAK","⚙️ SETTING"]
+];
+var urutan=["🏪 TOKO","⚙️ SETTING","🍽️ MENU & MEJA","📦 STOK","💰 KEUANGAN","👥 KARYAWAN","🎁 PROMO"];
+function kamarDari(judul){
+ for(var i=0;i<peta.length;i++){if(judul.indexOf(peta[i][0])>-1)return peta[i][1];}
+ return null;
+}
+function bikinKamar(){
+ var rumah=document.getElementById("buatToko");
+ if(!rumah)return;
+ var wadah=document.getElementById("wadahKamarOwner");
+ if(!wadah){
+  wadah=document.createElement("div");wadah.id="wadahKamarOwner";
+  var judul=document.createElement("h3");
+  judul.style.color="#d4af37";judul.textContent="🏠 OWNER";
+  wadah.appendChild(judul);
+  urutan.forEach(function(nama){
+   var d=document.createElement("details");d.className="kamarOwner";d.dataset.kamar=nama;
+   var s=document.createElement("summary");s.textContent=nama+"  ›";
+   d.appendChild(s);wadah.appendChild(d);
+  });
+  var pertama=null;
+  rumah.querySelectorAll("h3").forEach(function(h){if(!pertama&&kamarDari(h.textContent))pertama=h;});
+  if(pertama)rumah.insertBefore(wadah,pertama);else rumah.appendChild(wadah);
+ }
+ rumah.querySelectorAll("h3").forEach(function(h){
+  if(h.closest(".kamarOwner"))return;
+  var nama=kamarDari(h.textContent);if(!nama)return;
+  var kamar=wadah.querySelector('[data-kamar="'+nama+'"]');if(!kamar)return;
+  var pindah=[h],n=h.nextSibling;
+  while(n&&!(n.nodeType===1&&n.tagName==="H3")){var lanjut=n.nextSibling;pindah.push(n);n=lanjut;}
+  pindah.forEach(function(node){
+   if(node.nodeType===1&&node.tagName==="HR")node.remove();
+   else kamar.appendChild(node);
+  });
+ });
+}
+bikinKamar();
+setInterval(bikinKamar,1000);
+})();
+</script>
+<!-- AKHIR KAMAR OWNER -->
