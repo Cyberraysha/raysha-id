@@ -32,52 +32,52 @@ button{width:100%;padding:14px;border:none;border-radius:10px;background:linear-
 <div id="buatToko" style="display:none"><hr>
 <input id="namaToko" placeholder="Nama toko"><select id="tipeToko"><option value="resto">🍽️ RESTO - Bayar di belakang</option><option value="cafe">☕ CAFE - Bayar di depan</option></select>
 <button onclick="buatToko()">✦ BUAT LINK TOKO ✦</button><p id="hasilLink"></p><hr><h3 style="color:#d4af37">DAFTAR TOKO</h3><div id="listToko"></div><hr>
-<h3 style="color:#d4af37">⚙️ SETTING TOKO - 2.1</h3><select id="pilihTokoSetting" onchange="loadSettingToko()"><option value="">-- Pilih Toko --</option></select>
+<h3 style="color:#d4af37">⚙️ SETTING TOKO</h3><select id="pilihTokoSetting" onchange="loadSettingToko()"><option value="">-- Pilih Toko --</option></select>
 <input id="setNama" placeholder="Nama Toko"><input id="setLogo" placeholder="Link Logo"><textarea id="setAlamat" placeholder="Alamat Toko" rows="2"></textarea>
 <button onclick="simpanSetting()">💾 SIMPAN SETTING</button><p id="hasilSetting" style="color:#ffe97a"></p><hr>
-<h3 style="color:#d4af37">🎨 SETTING TOKO - 2.2</h3><input id="setWarna" type="color" value="#d4af37">
+<h3 style="color:#d4af37">🎨 SETTING TOKO</h3><input id="setWarna" type="color" value="#d4af37">
 <div style="margin-bottom:12px"><button class="miniBtn" onclick="setWarna('#d4af37')">EMAS</button><button class="miniBtn" onclick="setWarna('#22C55E')">HIJAU</button><button class="miniBtn" onclick="setWarna('#0066CC')">BIRU</button><button class="miniBtn" onclick="setWarna('#DC2626')">MERAH</button></div>
 <input id="setHeader" placeholder="Header Struk"><input id="setFooter" placeholder="Footer Struk"><button onclick="simpanSetting22()">💾 SIMPAN 2.2</button><p id="hasilSetting22" style="color:#ffe97a"></p><hr>
-<h3 style="color:#d4af37">🍽️ SETTING MENU - 2.3</h3><div id="listMenu23"></div>
+<h3 style="color:#d4af37">🍽️ SETTING MENU</h3><div id="listMenu23"></div>
 <input id="menuNama" placeholder="Nama Menu"><input id="menuHarga" type="number" placeholder="Harga Jual"><input id="menuKategori" placeholder="Kategori"><input id="menuStok" type="number" placeholder="Stok Awal">
 <button onclick="tambahMenu23()">➕ TAMBAH MENU</button><p id="hasilMenu23" style="color:#ffe97a"></p><hr>
-<h3 style="color:#d4af37">🚚 SUPPLIER - 4.3</h3><div id="listSupplier"></div>
+<h3 style="color:#d4af37">🚚 SUPPLIER</h3><div id="listSupplier"></div>
 <input id="supplierNama" placeholder="Nama Supplier"><input id="supplierHp" placeholder="No HP Supplier"><button onclick="tambahSupplier()">➕ TAMBAH SUPPLIER</button><hr>
 <select id="pilihSupplier"></select><select id="pilihMenuBeli"></select>
 <input id="beliJumlah" type="number" placeholder="Jumlah Beli"><input id="beliHarga" type="number" placeholder="Harga Beli per 1">
 <button onclick="beliStok()">🚚 BELI STOK</button><p id="hasilSupplier" style="color:#ffe97a"></p><div id="riwayatBeli"></div><hr>
-<h3 style="color:#d4af37">💸 BIAYA OPERASIONAL - 5.1</h3>
+<h3 style="color:#d4af37">💸 BIAYA OPERASIONAL</h3>
 <select id="biayaKategori"><option>Gaji</option><option>Sewa</option><option>Listrik</option><option>Gas</option><option>Air</option><option>Plastik / Kemasan</option><option>Transport</option><option>Lainnya</option></select>
 <input id="biayaNama" placeholder="Nama Biaya"><input id="biayaJumlah" type="number" placeholder="Jumlah Rp">
 <button onclick="tambahBiaya()">💸 CATAT BIAYA</button><p id="hasilBiaya" style="color:#ffe97a"></p><div id="riwayatBiaya"></div><hr>
-<h3 style="color:#d4af37">🤝 HUTANG / PIUTANG - 5.2</h3>
+<h3 style="color:#d4af37">🤝 HUTANG / PIUTANG</h3>
 <select id="hpJenis"><option value="Hutang">🔴 HUTANG</option><option value="Piutang">🟢 PIUTANG</option></select>
 <input id="hpNama" placeholder="Nama"><input id="hpJumlah" type="number" placeholder="Jumlah Rp"><input id="hpKeterangan" placeholder="Keterangan"><input id="hpJatuhTempo" type="date">
 <button onclick="tambahHP()">🤝 CATAT</button><p id="hasilHP" style="color:#ffe97a"></p><div id="listHP"></div><hr>
-<h3 style="color:#d4af37">💳 QRIS + REKENING - 5.4</h3>
+<h3 style="color:#d4af37">💳 QRIS + REKENING</h3>
 <input id="setQris" placeholder="Link Foto QRIS"><input id="setBankNama" placeholder="Nama Bank / E-Wallet"><input id="setBankNomor" placeholder="Nomor Rekening"><input id="setBankPemilik" placeholder="Nama Pemilik">
 <button onclick="simpanPembayaran54()">💾 SIMPAN QRIS + REKENING</button><p id="hasilPembayaran54" style="color:#ffe97a"></p><div id="previewQris54"></div><hr>
-<h3 style="color:#d4af37">👥 KARYAWAN + ABSENSI - 6.1</h3>
+<h3 style="color:#d4af37">👥 KARYAWAN + ABSENSI</h3>
 <input id="karyawanNama" placeholder="Nama Karyawan"><input id="karyawanJabatan" placeholder="Jabatan"><input id="karyawanGaji" type="number" placeholder="Gaji Pokok / Bulan">
 <button onclick="tambahKaryawan()">➕ DAFTARIN KARYAWAN</button><p id="hasilKaryawan" style="color:#ffe97a"></p><div id="listKaryawan"></div><div id="listAbsensiHariIni"></div><hr>
-<h3 style="color:#d4af37">🗓️ JADWAL SHIFT - 6.2</h3><select id="shiftKaryawan"></select><input id="shiftTanggal" type="date">
+<h3 style="color:#d4af37">🗓️ JADWAL SHIFT</h3><select id="shiftKaryawan"></select><input id="shiftTanggal" type="date">
 <select id="shiftJenis" onchange="isiJamShift()"><option value="Pagi">🌅 Pagi</option><option value="Siang">☀️ Siang</option><option value="Malam">🌙 Malam</option><option value="Libur">🏖️ Libur</option></select>
 <input id="shiftJamMulai" type="time" value="08:00"><input id="shiftJamSelesai" type="time" value="16:00">
 <button onclick="tambahShift()">🗓️ SIMPAN SHIFT</button><p id="hasilShift" style="color:#ffe97a"></p><div id="listShift"></div><hr>
-<h3 style="color:#d4af37">💰 GAJI OTOMATIS - 6.3</h3><input id="gajiBulan" type="month" onchange="loadGaji63()"><div id="listGaji"></div><hr>
-<h3 style="color:#d4af37">🎁 PROMO - 7.2</h3><div id="listPromo"></div><input id="promoNama" placeholder="Nama Promo">
+<h3 style="color:#d4af37">💰 GAJI OTOMATIS</h3><input id="gajiBulan" type="month" onchange="loadGaji63()"><div id="listGaji"></div><hr>
+<h3 style="color:#d4af37">🎁 PROMO</h3><div id="listPromo"></div><input id="promoNama" placeholder="Nama Promo">
 <select id="promoJenis" onchange="isiPromoJenis()"><option value="Persen">A - Diskon %</option><option value="BeliGratis">B - Beli X Gratis Y</option></select>
 <input id="promoNilai" type="number" placeholder="Diskon %"><select id="promoMenu" style="display:none"></select>
 <input id="promoBeli" type="number" placeholder="Beli berapa" style="display:none"><input id="promoGratis" type="number" placeholder="Gratis berapa" style="display:none">
 <button onclick="tambahPromo72()">🎁 BIKIN PROMO</button><p id="hasilPromo" style="color:#ffe97a"></p><hr>
-<h3 style="color:#d4af37">🔐 PIN OWNER - 8.1</h3>
+<h3 style="color:#d4af37">🔐 PIN OWNER</h3>
 <input id="setPinOwner" type="password" inputmode="numeric" placeholder="PIN Owner (kosong = tanpa PIN)">
 <button onclick="simpanPin81()">🔐 SIMPAN PIN</button><p id="hasilPin81" style="color:#ffe97a"></p><hr>
-<h3 style="color:#d4af37">🧾 PAJAK + SERVICE - 9.1</h3>
+<h3 style="color:#d4af37">🧾 PAJAK + SERVICE</h3>
 <input id="setService" type="number" placeholder="Service Charge %, contoh: 5 (0 = ga ada)">
 <input id="setPajak" type="number" placeholder="Pajak %, contoh: 10 (0 = ga ada)">
 <button onclick="simpanPajak91()">🧾 SIMPAN PAJAK + SERVICE</button><p id="hasilPajak91" style="color:#ffe97a"></p><hr>
-<h3 style="color:#d4af37">📦 STOK OPNAME - 9.3</h3>
+<h3 style="color:#d4af37">📦 STOK OPNAME</h3>
 <p style="font-size:12px;color:#aaa">Hitung stok fisik aslinya, isi angkanya, tap OPNAME. Stok sistem langsung dibenerin + selisihnya kecatat.</p>
 <div id="listOpname"></div><p id="hasilOpname" style="color:#ffe97a"></p><div id="riwayatOpname"></div>
 </div></div>
@@ -89,7 +89,7 @@ let mejaTerpilih=null,tokoIdNow=null,keranjang=[],namaMejaTerpilih="",tipeUsaha=
 if(slugToko)cekToko();
 async function api(p,o={}){const r=await fetch(URL+p,{...o,headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json",...(o.headers||{})}});try{return await r.json()}catch(e){return[]}}
 function pilihKasir82(v){kasirNamaNow=v;localStorage.setItem("kasir_"+slugToko,v)}
-function cekKasir84(){if(!isQRMode&&!kasirNamaNow){alert("⛔ PILIH KASIR DULU! Scroll ke atas, pilih nama kasirnya - 8.4");scrollTo(0,0);return false}return true}
+function cekKasir84(){if(!isQRMode&&!kasirNamaNow){alert("⛔ PILIH KASIR DULU! Scroll ke atas, pilih nama kasirnya");scrollTo(0,0);return false}return true}
 function hitungPajak91(dasar){const service=Math.round(dasar*Number(servicePersenNow||0)/100),pajak=Math.round((dasar+service)*Number(pajakPersenNow||0)/100);return{service,pajak,total:dasar+service+pajak}}
 function pajakHtml91(dasar){const x=hitungPajak91(dasar);let h="";if(servicePersenNow>0)h+=`<div class="cartItem"><span>🧾 Service ${servicePersenNow}%</span><b>Rp ${rp(x.service)}</b></div>`;if(pajakPersenNow>0)h+=`<div class="cartItem"><span>🧾 Pajak ${pajakPersenNow}%</span><b>Rp ${rp(x.pajak)}</b></div>`;return h}
 function hitungDiskonPromo(sub,qty){const p=promoList.find(x=>x.id===promoTerpilihId);if(!p)return{diskon:0,nama:""};if(p.jenis==="Persen")return{diskon:Math.round(sub*Number(p.nilai||0)/100),nama:p.nama};const paket=Number(p.beli_qty||0)+Number(p.gratis_qty||0);if(!paket)return{diskon:0,nama:p.nama};const gratis=Math.floor((qty[p.menu_id]||0)/paket)*Number(p.gratis_qty||0),m=menuAllCache.find(x=>x.id===p.menu_id);return{diskon:gratis*Number(m?m.harga_jual:0),nama:p.nama,gratis}}
@@ -103,7 +103,7 @@ async function tampilkanStruk(id,total,metode,meja,diskon){const det=await api("
 const svc=ord[0]?Number(ord[0].service_nominal||0):0,pjk=ord[0]?Number(ord[0].pajak_nominal||0):0,waktu=ord[0]&&ord[0].tanggal?ord[0].tanggal:new Date();
 $("strukBox").innerHTML=`<div class="strukBox"><div style="text-align:center">${logoTokoNow?`<img src="${logoTokoNow}" style="max-width:80px;max-height:80px"><br>`:""}<b style="font-size:18px">${namaTokoNow.toUpperCase()}</b><br><small>${headerTokoNow}</small><br><small>${alamatTokoNow}</small><br><small>Powered by RAYSHA ID</small><br><small>${fmtWaktu(waktu)} • ${meja} • ${metode}</small>${kasir?`<br><small>Kasir: ${kasir}</small>`:""}</div><hr style="border-top:1px dashed #000">${isi}<hr style="border-top:1px dashed #000">${diskon?`<div style="display:flex;justify-content:space-between;font-size:13px"><span>Diskon/Promo</span><span>- ${rp(diskon)}</span></div>`:""}${svc?`<div style="display:flex;justify-content:space-between;font-size:13px"><span>Service ${servicePersenNow}%</span><span>${rp(svc)}</span></div>`:""}${pjk?`<div style="display:flex;justify-content:space-between;font-size:13px"><span>Pajak ${pajakPersenNow}%</span><span>${rp(pjk)}</span></div>`:""}<div style="display:flex;justify-content:space-between"><b>TOTAL</b><b>Rp ${rp(total)}</b></div><div style="text-align:center;margin-top:10px"><small>${footerTokoNow||'Terima kasih sudah mampir! 🙏'}</small></div><button onclick="window.print()" style="margin-top:10px;background:#000;color:#fff;box-shadow:none">🖨️ PRINT / SAVE PDF</button><button onclick="$('strukBox').innerHTML=''" style="margin-top:8px;background:#eee;color:#000;box-shadow:none">TUTUP STRUK</button></div>`;scrollTo(0,0)}
 async function loadRiwayat92(){if(isQRMode){$("riwayatBox").innerHTML="";$("riwayatBox").style.display="none";return}$("riwayatBox").style.display="block";const data=await api("/rest/v1/orders?toko_id=eq."+tokoIdNow+"&status=eq.Selesai&order=tanggal.desc&limit=200");riwayatCache=(Array.isArray(data)?data:[]).filter(o=>tglWIB(o.tanggal)===laporanTanggal);
-let h=`<div class="riwayatBox"><b>🧾 RIWAYAT TRANSAKSI - 9.2</b><br><small style="color:#aaa">Tanggal: ${laporanTanggal} • ${riwayatCache.length}x transaksi • ganti tanggal di laporan di atas</small><br><br>`;
+let h=`<div class="riwayatBox"><b>🧾 RIWAYAT TRANSAKSI</b><br><small style="color:#aaa">Tanggal: ${laporanTanggal} • ${riwayatCache.length}x transaksi • ganti tanggal di laporan di atas</small><br><br>`;
 if(!riwayatCache.length)h+="<small>Belum ada transaksi di tanggal ini.</small>";
 riwayatCache.forEach(o=>{const mj=listMejaAll.find(m=>m.id===o.meja_id);h+=`<div class="tokoItem"><b>${fmtJam(o.tanggal)} • ${mj?mj.nomor_meja:'-'} • Rp ${rp(o.total)}</b><br><small>${o.metode_bayar||'-'} • Kasir: ${o.kasir_nama||'-'}${o.promo_nama?' • 🎁 '+o.promo_nama:''}</small><br><button class="miniBtn" onclick="cetakUlang92('${o.id}')">🖨️ CETAK ULANG</button></div>`});
 $("riwayatBox").innerHTML=h+"</div>"}
@@ -126,9 +126,9 @@ function periode(f){let r={omzet:0,kotor:0,cash:0,qris:0,transfer:0,trx:0,modal:
 function promoHtml(r){let h=`<div class="cartItem"><span>Penjualan Kotor</span><b>Rp ${rp(r.kotor)}</b></div>`;for(const n in r.promo)h+=`<div class="cartItem"><span>🎁 Promo ${n}</span><b style="color:#7aff8a">- Rp ${rp(r.promo[n])}</b></div>`;if(r.manual>0)h+=`<div class="cartItem"><span>🎁 Diskon Manual</span><b style="color:#7aff8a">- Rp ${rp(r.manual)}</b></div>`;if(r.lama>0)h+=`<div class="cartItem"><span>🎁 Diskon/Promo lama</span><b style="color:#7aff8a">- Rp ${rp(r.lama)}</b></div>`;if(r.service>0)h+=`<div class="cartItem"><span>🧾 Service Terkumpul</span><b>Rp ${rp(r.service)}</b></div>`;if(r.pajak>0)h+=`<div class="cartItem"><span>🧾 Pajak Terkumpul</span><b>Rp ${rp(r.pajak)}</b></div>`;return h}
 const h=periode(t=>t.slice(0,10)===laporanTanggal),b=periode(t=>t.slice(0,7)===laporanBulan),perKasir={};
 selesai.filter(o=>tglWIB(o.tanggal)===laporanTanggal).forEach(o=>{const n=o.kasir_nama||"(tanpa kasir)";perKasir[n]=perKasir[n]||{trx:0,omzet:0,cash:0};perKasir[n].trx++;perKasir[n].omzet+=Number(o.total);if(o.metode_bayar==='Cash')perKasir[n].cash+=Number(o.total)});
-let rekap=`<hr><b>👤 REKAP PER KASIR - 8.3 (${laporanTanggal})</b><br><br>`;const kn=Object.keys(perKasir);if(!kn.length)rekap+=`<small style="color:#aaa">Belum ada transaksi.</small>`;kn.forEach(n=>{const k=perKasir[n];rekap+=`<div class="cartItem"><span>👤 ${n}</span><b>${k.trx}x trx</b></div><div class="cartItem"><span>&nbsp;&nbsp;Omzet</span><b>Rp ${rp(k.omzet)}</b></div><div class="cartItem"><span>&nbsp;&nbsp;💵 Cash dipegang</span><b style="color:#ffe97a">Rp ${rp(k.cash)}</b></div>`});
+let rekap=`<hr><b>👤 REKAP PER KASIR (${laporanTanggal})</b><br><br>`;const kn=Object.keys(perKasir);if(!kn.length)rekap+=`<small style="color:#aaa">Belum ada transaksi.</small>`;kn.forEach(n=>{const k=perKasir[n];rekap+=`<div class="cartItem"><span>👤 ${n}</span><b>${k.trx}x trx</b></div><div class="cartItem"><span>&nbsp;&nbsp;Omzet</span><b>Rp ${rp(k.omzet)}</b></div><div class="cartItem"><span>&nbsp;&nbsp;💵 Cash dipegang</span><b style="color:#ffe97a">Rp ${rp(k.cash)}</b></div>`});
 const hit={};detAll.forEach(d=>hit[d.menu_id]=(hit[d.menu_id]||0)+d.jumlah);let best="-",mx=0,mid=null;for(const k in hit)if(hit[k]>mx){mx=hit[k];mid=k}if(mid){const m=menuAll.find(x=>x.id===mid);if(m)best=m.nama_menu+" x "+mx}
-$("laporanBox").innerHTML=`<div class="laporanBox"><b>📊 LAPORAN - 5.3</b>${pinOwnerNow?`<button onclick="kunciLaporan81()" style="margin-top:8px;background:#111;color:#f88;border:1px solid #f88;box-shadow:none">🔐 KUNCI LAPORAN LAGI</button>`:""}<br><br><label style="font-size:12px;color:#aaa">Tanggal Harian</label><input type="date" value="${laporanTanggal}" onchange="ubahTanggalLaporan(this.value)"><button onclick="downloadExcel55('harian')" style="margin-bottom:12px;background:#111;color:#7aff8a;border:1px solid #7aff8a;box-shadow:none">📥 DOWNLOAD EXCEL HARIAN - 5.5</button>${promoHtml(h)}
+$("laporanBox").innerHTML=`<div class="laporanBox"><b>📊 LAPORAN</b>${pinOwnerNow?`<button onclick="kunciLaporan81()" style="margin-top:8px;background:#111;color:#f88;border:1px solid #f88;box-shadow:none">🔐 KUNCI LAPORAN LAGI</button>`:""}<br><br><label style="font-size:12px;color:#aaa">Tanggal Harian</label><input type="date" value="${laporanTanggal}" onchange="ubahTanggalLaporan(this.value)"><button onclick="downloadExcel55('harian')" style="margin-bottom:12px;background:#111;color:#7aff8a;border:1px solid #7aff8a;box-shadow:none">📥 DOWNLOAD EXCEL HARIAN - 5.5</button>${promoHtml(h)}
 <div class="cartItem"><span>Omzet Bersih</span><b style="color:#4da6ff">Rp ${rp(h.omzet)}</b></div><div class="cartItem"><span>💵 Cash</span><b>Rp ${rp(h.cash)}</b></div><div class="cartItem"><span>📱 QRIS</span><b>Rp ${rp(h.qris)}</b></div><div class="cartItem"><span>🏦 Transfer</span><b>Rp ${rp(h.transfer)}</b></div><div class="cartItem"><span>Modal</span><b style="color:#f88">- Rp ${rp(h.modal)}</b></div><div class="cartItem"><span>💰 LABA KOTOR</span><b>Rp ${rp(h.labaKotor)}</b></div><div class="cartItem"><span>Biaya</span><b style="color:#f88">- Rp ${rp(h.biaya)}</b></div><div class="cartItem"><span>💰💰 LABA BERSIH</span><b style="color:#7aff8a">Rp ${rp(h.labaBersih)}</b></div><div class="cartItem"><span>Transaksi</span><b>${h.trx}x</b></div><hr>
 <div class="cartItem"><span>💵💵 SETOR TUNAI</span><b style="color:#ffe97a">Rp ${rp(h.setor)}</b></div><small style="color:#aaa">Setor = Cash - Biaya. Pajak/Service bukan laba, ga dihitung ke laba bersih.</small>${rekap}<hr>
 <label style="font-size:12px;color:#aaa">Bulan Bulanan</label><input type="month" value="${laporanBulan}" onchange="ubahBulanLaporan(this.value)"><button onclick="downloadExcel55('bulanan')" style="margin-bottom:12px;background:#111;color:#7aff8a;border:1px solid #7aff8a;box-shadow:none">📥 DOWNLOAD EXCEL BULANAN - 5.5</button>${promoHtml(b)}
