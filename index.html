@@ -891,7 +891,7 @@ async function backup(){
   var tgl=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Jakarta"});
   var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   var a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
+  a.href=window.URL.createObjectURL(blob);
   a.download="backup-raysha-"+tgl+".json";
   document.body.appendChild(a);a.click();a.remove();
   hasil.innerHTML="✅ Backup ke-download.<br>"+ringkas.join("<br>");
