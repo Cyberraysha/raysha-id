@@ -925,7 +925,7 @@ setInterval(pasang,800);
     icons:[{src:ikon,sizes:'512x512',type:'image/png',purpose:'any'}]
   };
   var l=document.createElement('link'); l.rel='manifest';
-  l.href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/json'}));
+    l.href='manifest.json';
   document.head.appendChild(l);
   var a=document.createElement('link'); a.rel='apple-touch-icon'; a.href=ikon;
   document.head.appendChild(a);
