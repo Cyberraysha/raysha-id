@@ -560,3 +560,35 @@ setInterval(pindahin,1000);
 })();
 </script>
 <!-- AKHIR LAPORAN KE OWNER -->
+<!-- RAPihin LAPORAN RIWAYAT - blok tambahan -->
+<script>
+(function(){
+function rapihin(){
+ document.querySelectorAll("button").forEach(function(b){
+  if(b.textContent.indexOf("KUNCI LAPORAN")>-1)b.style.display="none";
+  if(b.textContent.indexOf("DOWNLOAD EXCEL HARIAN - 5.5")>-1)
+   b.textContent=b.textContent.replace(" - 5.5","");
+ });
+ var r=document.getElementById("riwayatBox");
+ if(r){
+  r.querySelectorAll("small").forEach(function(s){
+   if(s.textContent.indexOf("ganti tanggal di laporan")>-1)
+    s.textContent=s.textContent.replace(" • ganti tanggal di laporan di atas","");
+  });
+  if(r.innerHTML&&!document.getElementById("tanggalRiwayat")){
+   var inp=document.createElement("input");
+   inp.type="date";inp.id="tanggalRiwayat";
+   try{inp.value=laporanTanggal;}catch(e){}
+   inp.onchange=function(){
+    if(!inp.value)return;
+    try{laporanTanggal=inp.value;loadRiwayat92();}catch(e){}
+   };
+   var kecil=r.querySelector("small");
+   if(kecil&&kecil.parentNode)kecil.parentNode.insertBefore(inp,kecil.nextSibling);
+  }
+ }
+}
+setInterval(rapihin,1000);
+})();
+</script>
+<!-- AKHIR RAPihin LAPORAN RIWAYAT -->
