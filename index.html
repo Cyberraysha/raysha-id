@@ -918,6 +918,14 @@ setInterval(pasang,800);
   x.textAlign='center'; x.textBaseline='middle';
   x.fillText(nama.charAt(0).toUpperCase(),256,266);
   var ikon=c.toDataURL('image/png');
+ try{
+  var qToko=new URLSearchParams(location.search).get('toko');
+  if(qToko){localStorage.setItem('raysha_toko',qToko);}
+  else if(window.matchMedia('(display-mode: standalone)').matches){
+    var sToko=localStorage.getItem('raysha_toko');
+    if(sToko){location.replace('?toko='+encodeURIComponent(sToko));}
+  }
+}catch(e){}
   var manifest={
     name:nama, short_name:nama.slice(0,12),
     start_url:location.href, scope:location.pathname.replace(/[^/]*$/,''),
