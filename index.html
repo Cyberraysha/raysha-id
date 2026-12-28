@@ -664,3 +664,40 @@ setTimeout(async function(){
 })();
 </script>
 <!-- AKHIR LISENSI + SESI + LOGOUT -->
+<!-- TIKET LOGIN DIPAKE - blok tambahan -->
+<script>
+(function(){
+var fetchAsli=window.fetch;
+window.fetch=function(){
+ var hasil=fetchAsli.apply(this,arguments);
+ var alamat=String(arguments[0]||"");
+ if(alamat.indexOf("/auth/v1/token")>-1){
+  hasil.then(function(r){
+   r.clone().json().then(function(d){
+    if(d&&d.access_token)sessionStorage.setItem("raysha_token",d.access_token);
+   }).catch(function(){});
+  }).catch(function(){});
+ }
+ return hasil;
+};
+var apiAsli=window.api;
+window.api=function(p,o){
+ o=o||{};
+ var token=sessionStorage.getItem("raysha_token");
+ if(token){
+  o.headers=o.headers||{};
+  o.headers.Authorization="Bearer "+token;
+ }
+ return apiAsli(p,o);
+};
+var btn=document.getElementById("btnLogout");
+setInterval(function(){
+ var b=document.getElementById("btnLogout");
+ if(b&&!b.dataset.tokenBersih){
+  b.dataset.tokenBersih="1";
+  b.addEventListener("click",function(){sessionStorage.removeItem("raysha_token")});
+ }
+},700);
+})();
+</script>
+<!-- AKHIR TIKET LOGIN DIPAKE -->
