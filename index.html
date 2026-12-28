@@ -592,3 +592,19 @@ setInterval(rapihin,1000);
 })();
 </script>
 <!-- AKHIR RAPihin LAPORAN RIWAYAT -->
+<!-- RAPihin LOGIN - blok tambahan -->
+<script>
+(function(){
+function rapihinLogin(){
+ var email=document.getElementById("email");
+ if(email)email.placeholder="Email";
+ var rumah=document.getElementById("buatToko");
+ var login=document.getElementById("loginBox");
+ if(rumah&&login&&rumah.style.display==="block"){
+  login.style.display="none";
+ }
+}
+setInterval(rapihinLogin,500);
+})();
+</script>
+<!-- AKHIR RAPihin LOGIN -->
