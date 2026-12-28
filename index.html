@@ -701,3 +701,50 @@ setInterval(function(){
 })();
 </script>
 <!-- AKHIR TIKET LOGIN DIPAKE -->
+<!-- CABANG SAYA OWNER - blok tambahan -->
+<script>
+(function(){
+var cacheEmail="",cacheData=null;
+function aman(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+async function gambar(){
+ var email=sessionStorage.getItem("raysha_email");
+ if(!email||email==="fajarseptian518@gmail.com")return;
+ var list=document.getElementById("listToko");
+ if(list&&list.style.display!=="none")return;
+ var kamar=null;
+ document.querySelectorAll("#wadahKamarOwner details").forEach(function(d){
+  var s=d.querySelector("summary");
+  if(s&&s.textContent.indexOf("TOKO")>-1&&!kamar)kamar=d;
+ });
+ if(!kamar)return;
+ if(cacheEmail!==email){
+  cacheEmail=email;
+  cacheData=await api("/rest/v1/toko?owner_email=eq."+encodeURIComponent(email)+"&order=nama_toko.asc");
+ }
+ if(!Array.isArray(cacheData)||!cacheData.length)return;
+ var box=document.getElementById("cabangSaya");
+ if(!box){box=document.createElement("div");box.id="cabangSaya";kamar.appendChild(box)}
+ var pilih=document.getElementById("pilihTokoSetting");
+ var aktif=pilih?pilih.value:"";
+ var h="<h3 style='color:#d4af37'>🏪 CABANG SAYA ("+cacheData.length+")</h3>";
+ cacheData.forEach(function(t){
+  var link=location.origin+location.pathname+"?toko="+t.slug;
+  var nyala=t.id===aktif;
+  h+="<div style='border:1px solid "+(nyala?"#d4af37":"#444")+";border-radius:12px;padding:12px;margin:8px 0;text-align:left'>"
+   +"<b>"+aman(t.nama_toko)+"</b> "+(t.lisensi_aktif===false?"⛔ NONAKTIF":"✅ AKTIF")+(nyala?" • <span style='color:#d4af37'>LAGI DIBUKA</span>":"")
+   +"<br><small>📍 "+aman(t.alamat||"Alamat belum diisi")+"</small>"
+   +"<br><small>🔗 ?toko="+aman(t.slug)+"</small>"
+   +"<br><button class='miniBtn' onclick=\"pilihCabangSaya('"+t.id+"')\">BUKA CABANG INI</button> "
+   +"<a href='"+link+"' target='_blank' style='color:#d4af37;font-size:13px'>BUKA KASIR ↗</a></div>";
+ });
+ if(box.innerHTML!==h)box.innerHTML=h;
+}
+window.pilihCabangSaya=function(id){
+ var pilih=document.getElementById("pilihTokoSetting");
+ if(pilih){pilih.value=id;loadSettingToko()}
+ gambar();
+};
+setInterval(gambar,1500);
+})();
+</script>
+<!-- AKHIR CABANG SAYA OWNER -->
