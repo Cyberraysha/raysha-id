@@ -748,3 +748,99 @@ setInterval(gambar,1500);
 })();
 </script>
 <!-- AKHIR CABANG SAYA OWNER -->
+<!-- ADMIN + BUAT AKUN OWNER - blok tambahan -->
+<script>
+(function(){
+var ADMIN="fajarseptian518@gmail.com";
+var tandaToko="";
+function emailLogin(){return (sessionStorage.getItem("raysha_email")||"").trim().toLowerCase()}
+function rapihinJudul(){
+ var wadah=document.getElementById("wadahKamarOwner");
+ if(!wadah)return;
+ var judul=wadah.querySelector("h3");
+ if(!judul)return;
+ var mau=emailLogin()===ADMIN?"👑 ADMIN":"🏠 OWNER";
+ if(judul.textContent!==mau)judul.textContent=mau;
+}
+async function isiDropdown(){
+ var pilih=document.getElementById("pilihTokoOwnerBaru");
+ if(!pilih)return;
+ var data=await api("/rest/v1/toko?select=id,nama_toko,owner_email&order=nama_toko.asc");
+ if(!Array.isArray(data))return;
+ var tanda=data.map(function(t){return t.id+t.nama_toko+(t.owner_email||"")}).join("|");
+ if(tanda===tandaToko)return;
+ tandaToko=tanda;
+ var lama=pilih.value;
+ pilih.innerHTML='<option value="">-- Pilih Toko --</option>'+data.map(function(t){
+  var ket=t.owner_email?" (owner: "+t.owner_email+")":" (belum ada owner)";
+  return '<option value="'+t.id+'">'+String(t.nama_toko||"").replace(/</g,"&lt;")+ket+'</option>';
+ }).join("");
+ if(lama)pilih.value=lama;
+}
+function pasangForm(){
+ rapihinJudul();
+ if(emailLogin()!==ADMIN)return;
+ var rumah=document.getElementById("buatToko");
+ if(!rumah||rumah.style.display!=="block")return;
+ if(document.getElementById("formAkunOwner")){isiDropdown();return}
+ var box=document.createElement("div");
+ box.id="formAkunOwner";
+ box.innerHTML='<hr><h3 style="color:#d4af37">👤 BUAT AKUN OWNER</h3>'
+  +'<select id="pilihTokoOwnerBaru"><option value="">-- Pilih Toko --</option></select>'
+  +'<input id="emailOwnerBaru" placeholder="Email owner" autocomplete="off">'
+  +'<input id="passOwnerBaru" type="text" placeholder="Password sementara (min. 6)" autocomplete="off">'
+  +'<button id="btnBuatAkunOwner">BUAT AKUN OWNER</button>'
+  +'<p id="hasilAkunOwner" style="font-size:13px"></p>';
+ var logout=document.getElementById("btnLogout");
+ var wadah=document.getElementById("wadahKamarOwner");
+ if(logout)rumah.insertBefore(box,logout);
+ else if(wadah)rumah.insertBefore(box,wadah);
+ else rumah.appendChild(box);
+ document.getElementById("btnBuatAkunOwner").onclick=buatAkunOwner;
+ isiDropdown();
+}
+async function buatAkunOwner(){
+ var btn=document.getElementById("btnBuatAkunOwner");
+ var hasil=document.getElementById("hasilAkunOwner");
+ var tokoId=document.getElementById("pilihTokoOwnerBaru").value;
+ var email=document.getElementById("emailOwnerBaru").value.trim().toLowerCase();
+ var pass=document.getElementById("passOwnerBaru").value;
+ if(!tokoId){hasil.textContent="❌ Pilih tokonya dulu bro";return}
+ if(!email||email.indexOf("@")<1){hasil.textContent="❌ Emailnya gak bener";return}
+ if(pass.length<6){hasil.textContent="❌ Password minimal 6 karakter";return}
+ btn.disabled=true;btn.textContent="MEMPROSES...";
+ hasil.textContent="Lagi bikin akun...";
+ try{
+  var r=await fetch(URL+"/auth/v1/signup",{method:"POST",
+   headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},
+   body:JSON.stringify({email:email,password:pass})});
+  var d=await r.json().catch(function(){return{}});
+  if(!r.ok||d.error||d.msg){
+   hasil.textContent="❌ Gagal bikin akun: "+((d.error&&d.error.message)||d.msg||JSON.stringify(d));
+   return;
+  }
+  if(!d.identities||!d.identities.length){
+   hasil.textContent="⛔ Email sudah terdaftar sebelumnya. Akun TIDAK ditempel ke toko.";
+   return;
+  }
+  var upd=await api("/rest/v1/toko?id=eq."+tokoId,{method:"PATCH",
+   headers:{"Prefer":"return=representation"},
+   body:JSON.stringify({owner_email:email})});
+  if(!Array.isArray(upd)||!upd.length||upd[0].owner_email!==email){
+   hasil.textContent="⚠️ Akun kebikin tapi nempel ke toko GAGAL: "+JSON.stringify(upd);
+   return;
+  }
+  tandaToko="";
+  hasil.textContent="✅ Akun owner dibuat dan ditempel ke toko. Owner harus klik link konfirmasi di emailnya dulu, lalu login pakai password sementara ini.";
+  document.getElementById("passOwnerBaru").value="";
+  isiDropdown();
+ }catch(e){
+  hasil.textContent="❌ Error: "+e.message;
+ }finally{
+  btn.disabled=false;btn.textContent="BUAT AKUN OWNER";
+ }
+}
+setInterval(pasangForm,800);
+})();
+</script>
+<!-- AKHIR ADMIN + BUAT AKUN OWNER -->
