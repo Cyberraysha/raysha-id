@@ -1140,5 +1140,42 @@ setInterval(pasang,800);
 <style>
 #riwayatBox input[type="date"]:first-of-type { display: none !important; }
 </style>
+<script>
+/* Kotak Omzet kasir */
+(function(){
+  var tglTerakhir = "";
+  async function muatOmzet(){
+    if(!slugToko || isQRMode || !tokoIdNow) return;
+    var riwayat = document.getElementById("riwayatBox");
+    if(!riwayat) return;
+    var box = document.getElementById("omzetBox");
+    if(!box){
+      box = document.createElement("div");
+      box.id = "omzetBox";
+      box.className = "riwayatBox";
+      riwayat.parentNode.insertBefore(box, riwayat);
+    }
+    if(tglTerakhir === laporanTanggal && box.innerHTML) return;
+    tglTerakhir = laporanTanggal;
+    var data = await api("/rest/v1/orders?toko_id=eq."+tokoIdNow+"&status=eq.Selesai&order=tanggal.desc&limit=1000");
+    var semua = Array.isArray(data) ? data : [];
+    function tglWIB(o){ return new Date(o.tanggal).toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'}); }
+    var perHari = semua.filter(function(o){ return tglWIB(o) === laporanTanggal; });
+    var bulanIni = laporanTanggal.slice(0,7);
+    var perBulan = semua.filter(function(o){ return tglWIB(o).slice(0,7) === bulanIni; });
+    function total(list){ return list.reduce(function(s,o){ return s + Number(o.total||0); },0); }
+    function totalMetode(list,m){ return total(list.filter(function(o){ return (o.metode_bayar||"").toUpperCase().indexOf(m) > -1; })); }
+    box.innerHTML =
+      "<b>💰 OMZET</b><br><br>" +
+      "📅 Tanggal dipilih ("+laporanTanggal+")<br>" +
+      "<b style='font-size:22px;color:#ffe97a'>Rp "+rp(total(perHari))+"</b><br>" +
+      "<small>"+perHari.length+"x transaksi • Cash Rp "+rp(totalMetode(perHari,'CASH'))+" • QRIS Rp "+rp(totalMetode(perHari,'QRIS'))+"</small><br><br>" +
+      "🗓️ Bulan ini<br>" +
+      "<b style='font-size:22px;color:#ffe97a'>Rp "+rp(total(perBulan))+"</b><br>" +
+      "<small>"+perBulan.length+"x transaksi • Cash Rp "+rp(totalMetode(perBulan,'CASH'))+" • QRIS Rp "+rp(totalMetode(perBulan,'QRIS'))+"</small>";
+  }
+  setInterval(muatOmzet, 1500);
+})();
+</script>
 </body>
 </html>
