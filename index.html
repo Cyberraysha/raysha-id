@@ -951,3 +951,161 @@ setInterval(pasang,800);
   });
 })();
 </script>
+<script>
+/* ===== 8.5 PIN KASIR + BATAS AKSES ===== */
+(function(){
+  var role85 = sessionStorage.getItem("raysha_role_"+slugToko)||"";
+  var nama85 = sessionStorage.getItem("raysha_nama_"+slugToko)||"";
+
+  function mintaPinOwner85(judul){
+    if(role85==="owner") return true;
+    if(!pinOwnerNow){ alert("⛔ PIN Owner belum diatur. Owner atur dulu di Admin."); return false; }
+    var pin = prompt("🔐 "+judul+" khusus Owner. Masukin PIN Owner:");
+    if(pin===null) return false;
+    if(pin.trim()!==String(pinOwnerNow)){ alert("❌ PIN Owner salah!"); return false; }
+    return true;
+  }
+
+  /* Batalkan bill + diskon manual wajib PIN Owner */
+  var batalAsli85 = batalkanBill;
+  batalkanBill = async function(){
+    if(!mintaPinOwner85("BATALKAN BILL")) return;
+    return batalAsli85();
+  };
+  var diskonAsli85 = terapkanDiskon;
+  terapkanDiskon = function(t){
+    if(Number(document.getElementById("inputDiskon").value||0)>0 && !mintaPinOwner85("DISKON MANUAL")) return;
+    return diskonAsli85(t);
+  };
+
+  /* Riwayat kasir: hari ini sampe 1 bulan ke belakang */
+  loadRiwayat92 = async function(){
+    if(isQRMode){ $("riwayatBox").innerHTML=""; $("riwayatBox").style.display="none"; return; }
+    $("riwayatBox").style.display="block";
+    var hari = hariIniWIB();
+    var batas = new Date(); batas.setDate(batas.getDate()-30);
+    var minTgl = batas.toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
+    if(laporanTanggal < minTgl) laporanTanggal = minTgl;
+    if(laporanTanggal > hari) laporanTanggal = hari;
+    const data = await api("/rest/v1/orders?toko_id=eq."+tokoIdNow+"&status=eq.Selesai&order=tanggal.desc&limit=1000");
+    riwayatCache = (Array.isArray(data)?data:[]).filter(o=>tglWIB(o.tanggal)===laporanTanggal);
+    let h = `<div class="riwayatBox"><b>🧾 RIWAYAT TRANSAKSI</b><br><small style="color:#aaa">Kasir bisa liat hari ini sampe 1 bulan ke belakang</small><br><br><input type="date" value="${laporanTanggal}" min="${minTgl}" max="${hari}" onchange="laporanTanggal=this.value;loadRiwayat92()"><small style="color:#aaa">${riwayatCache.length}x transaksi</small><br><br>`;
+    if(!riwayatCache.length) h += "<small>Belum ada transaksi di tanggal ini.</small>";
+    riwayatCache.forEach(o=>{
+      const mj = listMejaAll.find(m=>m.id===o.meja_id);
+      h += `<div class="tokoItem"><b>${fmtJam(o.tanggal)} • ${mj?mj.nomor_meja:'-'} • Rp ${rp(o.total)}</b><br><small>${o.metode_bayar||'-'} • Kasir: ${o.kasir_nama||'-'}${o.promo_nama?' • 🎁 '+o.promo_nama:''}</small><br><button class="miniBtn" onclick="cetakUlang92('${o.id}')">🖨️ CETAK ULANG</button></div>`;
+    });
+    $("riwayatBox").innerHTML = h+"</div>";
+  };
+
+  function kunciTampilan85(){
+    if(!slugToko || isQRMode) return;
+    var lap = document.getElementById("laporanBox");
+    var tutup = document.getElementById("tutupKasirBox");
+    if(role85==="kasir"){
+      if(lap) lap.style.display="none";
+      if(tutup) tutup.style.display="none";
+    }
+  }
+  setInterval(kunciTampilan85, 800);
+
+  function tombolKunci85(){
+    if(document.getElementById("btnKunci85")) return;
+    var b = document.createElement("button");
+    b.id = "btnKunci85";
+    b.textContent = "🔐 KUNCI / GANTI KASIR ("+nama85+")";
+    b.style.cssText = "position:fixed;left:16px;bottom:16px;width:auto;z-index:99998;background:#111;color:#ffe97a;border:1px solid #d4af37;border-radius:999px;padding:12px 16px";
+    b.onclick = function(){
+      sessionStorage.removeItem("raysha_role_"+slugToko);
+      sessionStorage.removeItem("raysha_nama_"+slugToko);
+      location.reload();
+    };
+    document.body.appendChild(b);
+  }
+
+  async function layarKunci85(){
+    if(!slugToko || isQRMode) return;
+    if(role85 && nama85){ kasirNamaNow = nama85; tombolKunci85(); kunciTampilan85(); return; }
+    var ov = document.createElement("div");
+    ov.id = "overlay85";
+    ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px";
+    ov.innerHTML = `<div style="width:100%;max-width:380px;background:#111;border:1px solid #d4af37;border-radius:20px;padding:24px;text-align:center">
+      <h2 style="color:#d4af37">🔐 MASUK KASIR</h2>
+      <p style="color:#ccc;font-size:13px">Pilih nama kamu, masukin PIN kamu sendiri</p>
+      <select id="pilihNama85"><option value="">-- Pilih Nama --</option><option value="__OWNER__">👑 Owner</option></select>
+      <input id="pin85" type="password" inputmode="numeric" placeholder="PIN Kamu">
+      <button id="masuk85">MASUK</button>
+      <p id="msg85" style="color:#f88"></p></div>`;
+    document.body.appendChild(ov);
+
+    var toko = await api("/rest/v1/toko?slug=eq."+slugToko);
+    if(!toko.length){ document.getElementById("msg85").textContent="Toko tidak ditemukan"; return; }
+    var kar = await api("/rest/v1/karyawan?toko_id=eq."+toko[0].id+"&order=nama.asc");
+    var sel = document.getElementById("pilihNama85");
+    (Array.isArray(kar)?kar:[]).forEach(k=>{
+      var o=document.createElement("option"); o.value=k.id; o.textContent="👤 "+k.nama; sel.appendChild(o);
+    });
+
+    document.getElementById("masuk85").onclick = function(){
+      var pin = document.getElementById("pin85").value.trim();
+      var msg = document.getElementById("msg85");
+      if(!sel.value || !pin){ msg.textContent="Pilih nama + isi PIN dulu"; return; }
+      if(sel.value==="__OWNER__"){
+        if(!toko[0].pin_owner){ msg.textContent="PIN Owner belum diatur di Admin"; return; }
+        if(pin!==String(toko[0].pin_owner)){ msg.textContent="❌ PIN Owner salah"; return; }
+        role85="owner"; nama85="Owner";
+      }else{
+        var k = kar.find(x=>String(x.id)===String(sel.value));
+        if(!k || !k.pin_kasir){ msg.textContent="⛔ PIN kasir ini belum diatur Owner"; return; }
+        if(pin!==String(k.pin_kasir)){ msg.textContent="❌ PIN salah"; return; }
+        role85="kasir"; nama85=k.nama;
+      }
+      sessionStorage.setItem("raysha_role_"+slugToko, role85);
+      sessionStorage.setItem("raysha_nama_"+slugToko, nama85);
+      kasirNamaNow = nama85;
+      localStorage.setItem("kasir_"+slugToko, nama85);
+      ov.remove();
+      tombolKunci85();
+      kunciTampilan85();
+      if(typeof cekToko==="function") cekToko();
+    };
+  }
+  setTimeout(layarKunci85, 600);
+
+  /* Admin: atur PIN kasir di menu Karyawan */
+  async function panelPin85(){
+    if(slugToko) return;
+    if(document.getElementById("panelPin85")) return;
+    var list = document.getElementById("listKaryawan");
+    if(!list) return;
+    var div = document.createElement("div");
+    div.id = "panelPin85";
+    div.innerHTML = `<hr><h3 style="color:#d4af37">🔐 PIN KASIR - 8.5</h3>
+      <select id="pinKaryawan85"><option value="">-- Pilih Karyawan --</option></select>
+      <input id="pinBaru85" type="password" inputmode="numeric" placeholder="PIN Kasir Baru">
+      <button onclick="simpanPinKasir85()">🔐 SIMPAN PIN KASIR</button>
+      <p id="hasilPin85" style="color:#ffe97a"></p>`;
+    list.parentNode.insertBefore(div, list.nextSibling);
+    setInterval(async function(){
+      if(!settingTokoId) return;
+      var sel = document.getElementById("pinKaryawan85");
+      if(!sel || sel.dataset.toko===settingTokoId) return;
+      sel.dataset.toko = settingTokoId;
+      var kar = await api("/rest/v1/karyawan?toko_id=eq."+settingTokoId+"&order=nama.asc");
+      sel.innerHTML = `<option value="">-- Pilih Karyawan --</option>` +
+        (Array.isArray(kar)?kar:[]).map(k=>`<option value="${k.id}">${k.nama}${k.pin_kasir?' ✅ PIN ada':' ⛔ PIN belum ada'}</option>`).join("");
+    }, 1500);
+  }
+  window.simpanPinKasir85 = async function(){
+    var id = document.getElementById("pinKaryawan85").value;
+    var pin = document.getElementById("pinBaru85").value.trim();
+    if(!id || !pin) return alert("Pilih karyawan + isi PIN dulu");
+    await api("/rest/v1/karyawan?id=eq."+id,{method:"PATCH",body:JSON.stringify({pin_kasir:pin})});
+    document.getElementById("hasilPin85").textContent = "✅ PIN kasir kesimpen";
+    document.getElementById("pinKaryawan85").dataset.toko = "";
+  };
+  setTimeout(panelPin85, 800);
+})();
+</script>
+</body>
+</html>
