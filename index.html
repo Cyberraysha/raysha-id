@@ -1107,5 +1107,29 @@ setInterval(pasang,800);
   setTimeout(panelPin85, 800);
 })();
 </script>
+<script>
+/* Rapihin tampilan kasir */
+(function(){
+  setInterval(function(){
+    var lap = document.getElementById("laporanBox");
+    var tutup = document.getElementById("tutupKasirBox");
+    if(lap) lap.style.display = "block";
+    if(tutup) tutup.style.display = "block";
+
+    var riwayat = document.getElementById("riwayatBox");
+    if(riwayat){
+      var tglRiwayat = riwayat.querySelector('input[type="date"]');
+      if(tglRiwayat) tglRiwayat.style.display = "none";
+    }
+
+    var btn = document.getElementById("btnKunci85");
+    if(btn) btn.style.bottom = "92px";
+
+    document.querySelectorAll("h3").forEach(function(h){
+      if(h.textContent.indexOf("PIN KASIR") > -1) h.textContent = "🔐 PIN KASIR";
+    });
+  }, 500);
+})();
+</script>
 </body>
 </html>
